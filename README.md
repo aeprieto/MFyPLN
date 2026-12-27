@@ -6,8 +6,9 @@ Este repositorio contiene el material de la asignatura para el alumnado: los lab
 resolver** y las presentaciones de cada sesión en PDF. Las instrucciones de cada laboratorio están
 dentro de los propios cuadernos.
 
-**El material se publica por fases:** cada laboratorio y sus presentaciones aparecen al empezar su
-tema, y en ese momento se añaden también a tu repositorio privado. Haz `git pull` al empezar cada
+**El material se publica por fases:** cada laboratorio y sus presentaciones aparecen
+**aproximadamente una semana antes** de la sesión de su tema, y en ese momento se añaden también a tu
+repositorio privado. Haz `git pull` al empezar cada
 sesión para tenerlos.
 
 ## Cómo empezar
@@ -27,8 +28,9 @@ hardware necesita `Lab5_S3`.
 
 ## Laboratorios
 
-Calendario orientativo de publicación: Temas 0 y 1 desde el inicio; Lab2 con el Tema 2; Lab3 y Lab4
-con cada mitad del Tema 3; Lab5 con el Tema 4 y Lab6 con el Tema 5.
+Calendario orientativo de publicación (una semana antes de cada sesión): Temas 0 y 1 desde el
+inicio; Lab2 hacia el 9 de febrero; Lab3 hacia el 23 de febrero; Lab4 hacia el 9 de marzo; Lab5 hacia
+el 30 de marzo y Lab6 hacia el 13 de abril.
 
 | Tema | Carpeta | Cuadernos | Entrega |
 |---|---|---|---|
