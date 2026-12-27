@@ -17,14 +17,17 @@ sesión para tenerlos.
    propio repositorio **privado**, `mfpnl-uex/mfpnl-<tu-usuario>`, con una copia de este material.
    Acéptala y trabaja siempre en él, nunca en este (y no hagas *fork* de este repositorio: sería
    público).
-2. Clona tu repositorio, crea el entorno virtual e instala las dependencias de `requirements.txt`.
+2. Clona tu repositorio y, desde su carpeta, crea el entorno virtual con Python 3.12 y las mismas
+   versiones de librerías que usa el profesor:
+   - macOS / Linux: `bash configurar_entorno.sh`
+   - Windows (PowerShell): `powershell -ExecutionPolicy Bypass -File .\configurar_entorno.ps1`
 3. Ejecuta `prueba_entorno.ipynb` para comprobar que todo funciona y detectar tu dispositivo
    (`cuda`, `mps` o `cpu`).
 4. Si necesitas repasar matrices, *softmax*, entropía cruzada o *backpropagation*, empieza por
    `Lab0/Lab0_Nivelacion.ipynb`.
 
-Para el Tema 4, `Lab5/README.md` explica qué librerías añadir (`transformers`, `peft`, `trl`…) y qué
-hardware necesita `Lab5_S3`.
+Para el Tema 4, `Lab5/README.md` explica qué hardware necesita `Lab5_S3`; si lo haces en tu equipo,
+añade sus librerías con `bash configurar_entorno.sh --tema4` (o `-Tema4` en Windows).
 
 ## Laboratorios
 
