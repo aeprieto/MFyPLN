@@ -21,6 +21,7 @@ Léelas en este orden antes de la primera sesión:
 | [02 · Recibir el material y entregar](guias/02_Recibir_y_entregar.md) | Clonar tu repositorio, recibir los laboratorios nuevos, guardar tu trabajo y entregar con etiquetas |
 | [03 · Entregas y evaluación](guias/03_Evaluacion.md) | Qué se entrega, cuándo y cómo se califica |
 | [04 · Guion de la memoria](guias/04_Guion_memoria.md) | Qué contar en la mini-memoria de la Entrega 1 y en el informe de la Entrega 2 |
+| [05 · Lecturas de ampliación](guias/05_Lecturas_ampliacion.md) | **Opcional.** Si quieres profundizar: qué leer de cada recurso abierto, tema a tema |
 | [Preguntas frecuentes](guias/FAQ.md) | Dudas habituales sobre entorno, git, entregas y evaluación |
 
 ## Cómo empezar
