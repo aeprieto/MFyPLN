@@ -11,20 +11,32 @@ dentro de los propios cuadernos.
 repositorio privado. Haz `git pull` al empezar cada
 sesión para tenerlos.
 
+## Guías
+
+Léelas en este orden antes de la primera sesión:
+
+| Guía | Para qué sirve |
+|---|---|
+| [01 · Instalación del entorno](guias/01_Instalacion.md) | Python 3.12, Git, VS Code y el entorno virtual `.venv`, paso a paso |
+| [02 · Recibir el material y entregar](guias/02_Recibir_y_entregar.md) | Clonar tu repositorio, recibir los laboratorios nuevos, guardar tu trabajo y entregar con etiquetas |
+| [03 · Entregas y evaluación](guias/03_Evaluacion.md) | Qué se entrega, cuándo y cómo se califica |
+| [04 · Guion de la memoria](guias/04_Guion_memoria.md) | Qué contar en la mini-memoria de la Entrega 1 y en el informe de la Entrega 2 |
+| [Preguntas frecuentes](guias/FAQ.md) | Dudas habituales sobre entorno, git, entregas y evaluación |
+
 ## Cómo empezar
 
 1. Envía tu usuario de GitHub en el formulario del campus virtual. Recibirás una invitación a tu
    propio repositorio **privado**, `mfpnl-uex/mfpnl-<tu-usuario>`, con una copia de este material.
    Acéptala y trabaja siempre en él, nunca en este (y no hagas *fork* de este repositorio: sería
    público).
-2. Clona tu repositorio y, desde su carpeta, crea el entorno virtual con Python 3.12 y las mismas
+2. Clona tu repositorio (guía [02](guias/02_Recibir_y_entregar.md)) y, desde su carpeta, crea el entorno virtual con Python 3.12 y las mismas
    versiones de librerías que usa el profesor:
    - macOS / Linux: `bash configurar_entorno.sh`
    - Windows (PowerShell): `powershell -ExecutionPolicy Bypass -File .\configurar_entorno.ps1`
 3. Ejecuta `prueba_entorno.ipynb` para comprobar que todo funciona y detectar tu dispositivo
    (`cuda`, `mps` o `cpu`).
 4. Si necesitas repasar matrices, *softmax*, entropía cruzada o *backpropagation*, empieza por
-   `Lab0/Lab0_Nivelacion.ipynb`.
+   [`Lab0/README.md`](Lab0/README.md) y `Lab0/Lab0_Nivelacion.ipynb`.
 
 Para el Tema 4, `Lab5/README.md` explica qué hardware necesita `Lab5_S3`; si lo haces en tu equipo,
 añade sus librerías con `bash configurar_entorno.sh --tema4` (o `-Tema4` en Windows).
@@ -69,4 +81,4 @@ bajo la licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/d
 
 ## Dudas
 
-Usa los foros del campus virtual. Las cuestiones sobre evaluación y plazos se publican allí.
+Mira primero las [preguntas frecuentes](guias/FAQ.md). Después, usa los foros del campus virtual. Las cuestiones sobre evaluación y plazos se publican allí.
