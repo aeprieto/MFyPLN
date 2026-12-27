@@ -80,6 +80,18 @@ una fecha, comprueba que usas la versión más reciente de este repositorio.
 `corpus_wikipedia/construye_corpus_wikipedia.py`. Su contenido procede de Wikipedia y se distribuye
 bajo la licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es).
 
+## Autoría y licencia
+
+- **Autor:** Álvaro Enmanuel Prieto Ramos – Universidad de Extremadura.
+- **Licencia:** salvo las excepciones indicadas en [`LICENCIA.md`](LICENCIA.md) (el corpus de
+  Wikipedia, el material de terceros citado y el trabajo de cada estudiante), el material de este
+  repositorio se publica bajo
+  [Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es).
+  Texto legal completo en [`LICENSE`](LICENSE).
+- **Uso de IA:** este material se ha elaborado con ayuda de herramientas de IA generativa (Claude
+  Opus y Gemini Neon), bajo la revisión y la responsabilidad del autor. Los detalles están en
+  [`LICENCIA.md`](LICENCIA.md).
+
 ## Dudas
 
 Mira primero las [preguntas frecuentes](guias/FAQ.md). Después, usa los foros del campus virtual. Las cuestiones sobre evaluación y plazos se publican allí.
