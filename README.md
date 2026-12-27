@@ -1,0 +1,67 @@
+# Modelos Fundacionales y Procesamiento del Lenguaje Natural (MFyPLN)
+
+**Máster en Ingeniería Informática · Módulo de Inteligencia Artificial · Universidad de Extremadura**
+
+Este repositorio contiene el material de la asignatura para el alumnado: los laboratorios **sin
+resolver** y las presentaciones de cada sesión en PDF. Las instrucciones de cada laboratorio están
+dentro de los propios cuadernos.
+
+**El material se publica por fases:** cada laboratorio y sus presentaciones aparecen al empezar su
+tema, y en ese momento se añaden también a tu repositorio privado. Haz `git pull` al empezar cada
+sesión para tenerlos.
+
+## Cómo empezar
+
+1. Envía tu usuario de GitHub en el formulario del campus virtual. Recibirás una invitación a tu
+   propio repositorio **privado**, `mfpnl-uex/mfpnl-<tu-usuario>`, con una copia de este material.
+   Acéptala y trabaja siempre en él, nunca en este (y no hagas *fork* de este repositorio: sería
+   público).
+2. Clona tu repositorio, crea el entorno virtual e instala las dependencias de `requirements.txt`.
+3. Ejecuta `prueba_entorno.ipynb` para comprobar que todo funciona y detectar tu dispositivo
+   (`cuda`, `mps` o `cpu`).
+4. Si necesitas repasar matrices, *softmax*, entropía cruzada o *backpropagation*, empieza por
+   `Lab0/Lab0_Nivelacion.ipynb`.
+
+Para el Tema 4, `Lab5/README.md` explica qué librerías añadir (`transformers`, `peft`, `trl`…) y qué
+hardware necesita `Lab5_S3`.
+
+## Laboratorios
+
+Calendario orientativo de publicación: Temas 0 y 1 desde el inicio; Lab2 con el Tema 2; Lab3 y Lab4
+con cada mitad del Tema 3; Lab5 con el Tema 4 y Lab6 con el Tema 5.
+
+| Tema | Carpeta | Cuadernos | Entrega |
+|---|---|---|---|
+| 0 · Nivelación | `Lab0/` | `Lab0_Nivelacion` | — |
+| 1 · *Embeddings* | `Lab1/` | `Lab1_S1_skipgram`, `Lab1_S2_analisis` | Entrega 1 |
+| 2 · Modelos de secuencia | `Lab2/` | `Lab2_S1_clasificador`, `Lab2_S2_generacion` | Entrega 1 |
+| 3 · Transformer | `Lab3/`, `Lab4/` | `Lab3_S1_atencion`, `Lab3_S2_multicabeza_bloque`, `Lab4_minigpt` | Entrega 2 |
+| 4 · Preentrenamiento y ajuste fino | `Lab5/` | `Lab5_S1_lora`, `Lab5_S2_comparativa_adaptacion`, `Lab5_S3_modelo_real_qlora` | Entrega 2 |
+| 5 · Evaluación, ética y regulación | `Lab6/` | `Lab6_auditoria_etica_gpai` | Entrega 2 |
+
+Algunas reglas que conviene tener presentes desde el primer día:
+
+- **No cambies los nombres de carpetas ni de cuadernos.** Los laboratorios leen archivos de
+  laboratorios anteriores con rutas relativas (por ejemplo, `../Lab1/corpus.txt` o
+  `../Lab5/checkpoint_lab5_s1.pt`).
+- Ejecuta cada cuaderno **de arriba abajo** (*Restart & Run All*) antes de entregarlo, con todos los
+  *sanity checks* en verde.
+- Cada entrega se marca con una **etiqueta de git** en tu repositorio (`entrega-1` y `entrega-2`).
+  Los cuadernos indican en su lista final qué debe estar guardado en cada una.
+- El `.gitignore` ya excluye pesos, adaptadores y entornos virtuales: no los subas.
+
+## Presentaciones
+
+En `presentaciones/` se van añadiendo los PDF de las sesiones GG1–GG10 (dos por tema). La sesión
+GG10 incluye el Anexo 1 con el calendario de aplicación del Reglamento Europeo de IA; antes de citar
+una fecha, comprueba que usas la versión más reciente de este repositorio.
+
+## Corpus
+
+`Lab1/corpus.txt` es un recorte de unos 20 MB de la Wikipedia en español, preparado con
+`corpus_wikipedia/construye_corpus_wikipedia.py`. Su contenido procede de Wikipedia y se distribuye
+bajo la licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es).
+
+## Dudas
+
+Usa los foros del campus virtual. Las cuestiones sobre evaluación y plazos se publican allí.

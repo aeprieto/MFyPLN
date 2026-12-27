@@ -1,35 +1,30 @@
-# Entornos virtuales
+# Entorno virtual
 .venv/
 venv/
 env/
 
-# Caché y archivos temporales de Python
+# Python y Jupyter
 __pycache__/
 *.py[cod]
-*$py.class
-.pytest_cache/
-
-# Checkpoints automáticos de Jupyter
 .ipynb_checkpoints/
 
-# Pesos de modelos y checkpoints de entrenamiento (evita bloquear GitHub)
+# Pesos y artefactos pesados que generan los laboratorios (se regeneran ejecutando)
 *.pt
 *.pth
 *.ckpt
 *.safetensors
 *.bin
-*.onnx
+adaptador_*/
+salida_sft_*/
+datos_mlx/
+qwen2.5-*-mlx-4bit/
 
-# Claves y variables de entorno (imprescindible si usan APIs o Hugging Face)
+# Claves (Hugging Face, APIs): nunca al repositorio
 .env
 .env.*
-!.env.example
 
-# Basura de sistemas operativos
+# Sistema y editores
 .DS_Store
 Thumbs.db
-Desktop.ini
-
-# Configuración local de editores
 .vscode/
 .idea/
