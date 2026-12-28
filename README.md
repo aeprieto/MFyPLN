@@ -70,7 +70,7 @@ Algunas reglas que conviene tener presentes desde el primer día:
 
 ## Presentaciones
 
-En `presentaciones/` se van añadiendo los PDF de las sesiones GG1–GG10 (dos por tema). La sesión
+En `presentaciones/` están `GG0` (el contrato de la asignatura: evaluación, calendario y política de IA) y se van añadiendo los PDF de las sesiones GG1–GG10 (dos por tema). La sesión
 GG10 incluye el Anexo 1 con el calendario de aplicación del Reglamento Europeo de IA; antes de citar
 una fecha, comprueba que usas la versión más reciente de este repositorio.
 
