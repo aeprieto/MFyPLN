@@ -36,8 +36,10 @@ Léelas en este orden antes de la primera sesión:
    - Windows (PowerShell): `powershell -ExecutionPolicy Bypass -File .\configurar_entorno.ps1`
 3. Ejecuta `prueba_entorno.ipynb` para comprobar que todo funciona y detectar tu dispositivo
    (`cuda`, `mps` o `cpu`).
-4. Si necesitas repasar matrices, *softmax*, entropía cruzada o *backpropagation*, empieza por
-   [`Lab0/README.md`](Lab0/README.md) y `Lab0/Lab0_Nivelacion.ipynb`.
+4. Haz el **cuestionario de autodiagnóstico del Tema 0** en el campus virtual y, si necesitas
+   repasar (o si nunca has estudiado redes neuronales), empieza por
+   [`Lab0/README.md`](Lab0/README.md) (Bloque 0.0 si partes de cero: reserva entre 6 y 8 horas
+   antes de la primera sesión) y practica en `Lab0/Lab0_Nivelacion.ipynb`.
 
 Para el Tema 4, `Lab5/README.md` explica qué hardware necesita `Lab5_S3`; si lo haces en tu equipo,
 añade sus librerías con `bash configurar_entorno.sh --tema4` (o `-Tema4` en Windows).
