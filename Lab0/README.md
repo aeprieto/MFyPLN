@@ -117,16 +117,33 @@ Para ver qué está haciendo exactamente el código de arriba en el problema del
 3. Neurona 3: `F.relu(x2 - 1)` → se enciende solo si se sale **por arriba** ($x_2 > 1$).
 4. Neurona 4: `F.relu(-x2 - 1)` → se enciende solo si se sale **por abajo** ($x_2 < -1$).
 
+Detrás viene `capa_salida = nn.Linear(4, 2)` (**sin función de activación**), que contiene solo **2 neuronas lineales** conectadas a esas 4 alarmas: una calcula la puntuación (*logit*) de «dentro» y la otra la de «fuera». Supón que el entrenamiento ha dejado sus pesos y sesgos así:
+
+* **Neurona de salida 0 (voto por «dentro»):** pesos `[-5, -5, -5, -5]` y sesgo **`+1,5`** (*por defecto apuesta a favor de «dentro», pero cada alarma encendida le resta puntos*).
+* **Neurona de salida 1 (voto por «fuera»):** pesos `[+7, +7, +7, +7]` y sesgo **`-1,5`** (*por defecto apuesta en contra de «fuera», pero cada alarma encendida le suma puntos*).
+
 Mira qué ocurre al pasar dos puntos concretos por las dos líneas del MLP:
 
 * **Punto dentro del círculo**, $x = (0{,}3;\ 0{,}2)$:
   1. `capa_oculta(x)` devuelve `[-0,7, -1,3, -0,8, -1,2]` (todas negativas).
   2. `F.relu(...)` apaga los negativos → **`h = [0, 0, 0, 0]`** (ninguna alarma encendida).
-  3. `capa_salida(h)` combina esas 4 señales con su sesgo y devuelve dos *logits*, por ejemplo **`[+1,5, -1,5]`** → gana la clase `0` (**dentro**).
+  3. `capa_salida(h)` calcula $\mathbf{w} \cdot \mathbf{h} + b$ en sus dos neuronas. Como `h` es todo ceros, todas las multiplicaciones se anulan y solo sobrevive el sesgo (la «opinión por defecto»):
+     * *Logit* de clase `0` (dentro): $(-5 \cdot 0) + (-5 \cdot 0) + (-5 \cdot 0) + (-5 \cdot 0) + 1{,}5 = \mathbf{+1{,}5}$
+     * *Logit* de clase `1` (fuera): $(+7 \cdot 0) + (+7 \cdot 0) + (+7 \cdot 0) + (+7 \cdot 0) - 1{,}5 = \mathbf{-1{,}5}$
+
+     Devuelve **`[+1,5, -1,5]`** → como $+1{,}5 > -1{,}5$, gana la clase `0` (**dentro**).
 * **Punto fuera del círculo**, $x = (1{,}5;\ 0{,}2)$:
   1. `capa_oculta(x)` devuelve `[+0,5, -2,5, -0,8, -1,2]`.
   2. `F.relu(...)` deja solo la positiva → **`h = [0,5, 0, 0, 0]`** (salta la alarma de «fuera por la derecha»).
-  3. `capa_salida(h)` detecta una alarma activa y sube el *logit* de la clase `1`, devolviendo por ejemplo **`[-1,0, +2,0]`** → gana la clase `1` (**fuera**).
+  3. `capa_salida(h)` vuelve a calcular $\mathbf{w} \cdot \mathbf{h} + b$, y ahora la alarma activa da la vuelta al marcador:
+     * *Logit* de clase `0` (dentro): $(-5 \cdot 0{,}5) + 0 + 0 + 0 + 1{,}5 = -2{,}5 + 1{,}5 = \mathbf{-1{,}0}$
+     * *Logit* de clase `1` (fuera): $(+7 \cdot 0{,}5) + 0 + 0 + 0 - 1{,}5 = +3{,}5 - 1{,}5 = \mathbf{+2{,}0}$
+
+     Devuelve **`[-1,0, +2,0]`** → como $+2{,}0 > -1{,}0$, gana la clase `1` (**fuera**).
+
+     *(Con estos pesos, una alarma muy débil no basta: «fuera» solo gana cuando la alarma supera $0{,}25$, así que el cuadrado efectivo llega hasta $1{,}25$. El entrenamiento ajusta pesos y sesgos para que esa frontera quede donde mejor separa los datos.)*
+
+A partir de esos dos *logits* en crudo, para **predecir** basta quedarse con el mayor (`argmax`); para **entrenar**, se pasan directamente a `F.cross_entropy(logits, y)`, que internamente aplica *softmax* —aquí esa diferencia de 3 puntos equivale aproximadamente a un 95 % para la clase ganadora frente a un 5 % para la otra— y mide el error. Usamos dos salidas en lugar de una porque es el mismo patrón general de clasificación multiclase que emplearás en el resto de la asignatura (ya haya 2 clases, 10 o todo un vocabulario en un LLM: un *logit* por clase). Y, por supuesto, nadie escribe `-5`, `+7`, `+1,5` ni `-1,5` a mano: en la celda 7 las dos capas empiezan con pesos aleatorios y el optimizador aprende a la vez dónde colocar las alarmas (`capa_oculta`) y cuánto caso hacerles (`capa_salida`).
 
 Con 4 neuronas ya encierras el círculo en un **cuadrado** (4 rectas), aunque se equivoca en las esquinas: un punto como $(0{,}9;\ 0{,}9)$ está fuera del círculo y no enciende ninguna alarma. Al subir de 4 a **128 neuronas** (`nn.Linear(2, 128)`), el optimizador puede colocar 128 pequeñas fronteras en todos los ángulos para rodear el círculo con suavidad: eso es `h = F.relu(capa_oculta(x))`, que transforma un lote de `B` puntos `(B, 2)` en 128 activaciones por punto `(B, 128)`. Después, `logits = capa_salida(h)` (`nn.Linear(128, 2)`) combina esas 128 pistas en **dos puntuaciones en bruto** `(B, 2)` (una por clase, sin sigmoide ni *softmax* porque `F.cross_entropy` los espera crudos). *(De ahí salen los **642 pesos** mencionados arriba: `2 × 128 + 128 = 384` en `capa_oculta` y `128 × 2 + 2 = 258` en `capa_salida`.)*
 
