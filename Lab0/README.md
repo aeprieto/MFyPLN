@@ -37,11 +37,51 @@ Supón que queremos un programa que, dadas las dos coordenadas $(x_1, x_2)$ de u
 | Pieza | Qué es | En el ejemplo del círculo | En un modelo de lenguaje (desde `Lab4`) |
 | :--- | :--- | :--- | :--- |
 | **Datos** | Pares (entrada, respuesta correcta) | 60 puntos con su clase | Textos: cada token es la respuesta correcta para los anteriores |
-| **Modelo** | Una función con **parámetros** ajustables (pesos) | Un MLP con 642 pesos | Un *Transformer* con millones o miles de millones de pesos |
+| **Modelo** | Una función con **parámetros** ajustables (pesos) | Un MLP con 642 pesos | Un *Transformer*: cientos de miles de pesos en el MiniGPT del Lab4 y unos 1.500 millones en el Qwen del Lab5_S3 |
 | **Pérdida** | Un número que mide lo mal que lo hace el modelo | Entropía cruzada de las 2 clases | Entropía cruzada sobre todo el vocabulario |
 | **Optimización** | Un procedimiento que cambia los pesos para que la pérdida baje | Descenso por gradiente (`Adam`) | El mismo |
 
 **Aprender** significa exactamente esto: ajustar los pesos para que la pérdida sea pequeña en los datos. Los bloques 0.2 y 0.3 explican la pérdida, el 0.4 cómo se calcula el gradiente para optimizar y el 0.5 cómo se escribe el modelo en PyTorch.
+
+#### Ejemplo concreto paso a paso: un filtro de *spam* con las cuatro piezas
+
+Para ver las cuatro piezas en movimiento con números pequeños, imagina que quieres construir un **filtro de *spam*** (clase `1` = *spam*, clase `0` = correo normal) fijándote solo en **dos pistas numéricas** de cada correo:
+
+* $x_1$: cuántas palabras tipo «gratis / oferta» contiene.
+* $x_2$: cuántos enlaces sospechosos trae.
+
+En programación tradicional escribirías tú la regla (`1 if x1 >= 2 or x2 >= 1 else 0`). En aprendizaje automático montas las cuatro piezas y dejas que la regla salga de los ejemplos:
+
+1. **Datos (ejemplos con respuesta conocida):** reúnes correos antiguos ya etiquetados por humanos:
+   * Correo A: `(x1 = 0, x2 = 0)` → respuesta correcta `y = 0` (normal).
+   * Correo B: `(x1 = 3, x2 = 2)` → respuesta correcta `y = 1` (*spam*).
+   * Correo C: `(x1 = 1, x2 = 0)` → respuesta correcta `y = 0` (normal).
+   *(Y así cientos o miles de correos.)*
+2. **Modelo (una fórmula con «ruedas» ajustables = pesos):** el modelo es una caja con **parámetros (pesos)** que se pueden girar como las ruedas de un ecualizador. En este ejemplo mínimo tiene solo **3 ruedas**: $w_1$, $w_2$ y un sesgo $b$:
+
+   $$z = w_1 \cdot x_1 + w_2 \cdot x_2 + b \quad \longrightarrow \quad p = \sigma(z) = \frac{1}{1 + e^{-z}} \text{ (probabilidad de spam)}$$
+
+   *(La función sigmoide $\sigma(z)$ convierte cualquier número real en una probabilidad entre `0` y `1`.)*
+   * **Al empezar, las ruedas están al azar** (el modelo no sabe nada), por ejemplo: $w_1 = 0{,}1$, $w_2 = -0{,}2$, $b = 0$.
+   * Le pasamos el **Correo B** (`x1 = 3, x2 = 2`, que sabemos que SÍ es *spam*, `y = 1`):
+     $$z = 0{,}1 \cdot 3 + (-0{,}2) \cdot 2 + 0 = -0{,}1 \quad \Rightarrow \quad p = \sigma(-0{,}1) \approx 0{,}48$$
+   * El modelo dice: *«Creo solo al 48 % que esto es spam»*. Todavía lo hace mal.
+3. **Pérdida (un número único que mide cuánto se ha equivocado):** la función de pérdida traduce ese error a **una nota de castigo** (cuanto más baja, mejor). Con la entropía cruzada, $L = -\ln(p_{\text{correcta}})$:
+   * Como el correo era *spam* y el modelo solo le dio `0,48`: $L = -\ln(0{,}48) \approx 0{,}73$.
+   * Si hubiera acertado con seguridad (`0,99`), el castigo sería casi cero: $-\ln(0{,}99) \approx 0{,}01$.
+   * Si se hubiera equivocado con mucha seguridad (`0,05`), el castigo se dispararía: $-\ln(0{,}05) \approx 3{,}00$.
+4. **Optimización (girar las ruedas para bajar ese castigo):** el optimizador (`SGD` o `Adam`), usando los gradientes de *backpropagation*, calcula **hacia dónde mover cada rueda ($w_1, w_2, b$) para que $L$ baje**:
+   * Como queremos que $p$ suba hacia `1` (y $x_1 = 3, x_2 = 2$ son positivos), el optimizador **aumenta un poco** $w_1$, $w_2$ y $b$.
+   * Por ejemplo, tras un paso las ruedas pasan a: $w_1 = 0{,}25$, $w_2 = -0{,}10$, $b = 0{,}05$.
+   * Si volvemos a evaluar el mismo Correo B:
+     $$z = 0{,}25 \cdot 3 + (-0{,}10) \cdot 2 + 0{,}05 = +0{,}60 \quad \Rightarrow \quad p = \sigma(0{,}60) \approx 0{,}65 \quad \Rightarrow \quad L = -\ln(0{,}65) \approx 0{,}44$$
+   * **La pérdida ha bajado de `0,73` a `0,44`.** Repitiendo este ciclo cientos de veces sobre muchos correos, $w_1$ y $w_2$ acaban quedando positivos y grandes: el modelo ha «aprendido» la regla sin que nadie la programara.
+
+**Dónde volverás a ver exactamente estas cuatro piezas en la asignatura:**
+
+* **En `Lab0` (ejemplo del círculo, celda 7):** son las mismas cuatro piezas, solo que en vez de 3 ruedas el MLP tiene **642 ruedas** (una capa oculta de 128 neuronas con ReLU) para poder aprender una frontera circular en lugar de una recta.
+* **En `Lab1` (Word2Vec):** las ruedas son las tablas de *embeddings* de las palabras; los datos son pares *(palabra centro, palabra vecina)*; la pérdida castiga no distinguir vecinos reales de impostores.
+* **En `Lab4` (MiniGPT) y `Lab5` (Qwen):** siguen siendo las mismas cuatro piezas —los datos son *«lo anterior → lo siguiente»* (caracteres en el MiniGPT, *tokens* en Qwen), el modelo es un *Transformer* con cientos de miles de ruedas (MiniGPT) o unos 1.500 millones (Qwen), la pérdida es la entropía cruzada sobre el vocabulario y el optimizador (`Adam`) gira todas las ruedas un poquito tras cada minilote.
 
 ### La neurona: una combinación lineal y una activación
 
