@@ -157,6 +157,13 @@ Calcular la pérdida con **todos** los datos a la vez para dar un solo paso ser�
 * Una **época** es una pasada completa por todos los datos de entrenamiento. Con 60 ejemplos y $B = 16$, una época son 4 pasos (16 + 16 + 16 + 12).
 * Los **hiperparámetros** son lo que decides tú y no aprende el modelo: la tasa de aprendizaje (`lr`), el tamaño del minilote, el número de épocas, el número de neuronas ocultas… Los pesos los aprende el optimizador; los hiperparámetros los eliges probando.
 
+**Siguiendo con nuestro MLP de 4 neuronas ocultas en el círculo** *(2 coordenadas de entrada y 4 neuronas ocultas = `2 × 4 + 4 = 12` pesos en `capa_oculta` y `4 × 2 + 2 = 10` en `capa_salida`: **22 pesos** en total)*:
+
+* Imagina que tienes **60 puntos etiquetados** $(x_1, x_2, y)$ y eliges minilotes de $B = 16$. Al empezar la época, los 60 puntos se barajan y se parten en 4 bloques de `16, 16, 16 y 12` puntos.
+* En el **primer paso**, entran los 16 primeros puntos juntos como una matriz `x` de forma `(16, 2)`. Pasan por las 4 alarmas (`h`, forma `(16, 4)`) y por la capa de salida (`logits`, forma `(16, 2)`), `F.cross_entropy` calcula la pérdida media de esos 16 puntos, `backward()` calcula hacia dónde girar cada uno de los **22 pesos** y `step()` los mueve un poquito.
+* Al terminar los 4 minilotes se completa **1 época** (los 60 puntos se han visto una vez y los 22 pesos se han actualizado 4 veces). Si entrenas durante 50 épocas, el optimizador hará $50 \times 4 = 200$ ajustes.
+* Observa la frontera entre lo que aprende el modelo y lo que decides tú: los **22 pesos** (dónde se colocan las 4 rectas de alarma y los pesos `-5/+7` y sesgos `+1,5/-1,5` de la salida) son **parámetros** que ajusta el optimizador; el número de neuronas ocultas (`4` frente a `128`), `B = 16`, `lr = 0,01` y las `50` épocas son **hiperparámetros** que eliges tú.
+
 ### Entrenamiento, validación y prueba
 
 El objetivo no es acertar en los datos que el modelo ya ha visto, sino en **datos nuevos**. Por eso los ejemplos se reparten en tres conjuntos disjuntos:
@@ -169,6 +176,12 @@ El objetivo no es acertar en los datos que el modelo ya ha visto, sino en **dato
 
 Durante el entrenamiento se mide la pérdida en validación con el modelo en modo evaluación (`modelo.eval()` y `torch.no_grad()`, Bloque 0.5), sin dar ningún paso de optimización.
 
+**En el ejemplo del círculo:** supón que dispones de **100 puntos etiquetados** y los repartes en **60 de entrenamiento**, **20 de validación** y **20 de prueba**:
+
+* Con los **60 de entrenamiento**, el optimizador ajusta los 22 pesos del MLP de 4 neuronas ocultas (o los 642 si pruebas con 128).
+* Con los **20 de validación** (que nunca entran en `backward()` ni en `step()`), compruebas al final de cada época cómo clasifica puntos nuevos. Ahí es donde descubres que con **4 neuronas ocultas** el modelo falla en las esquinas —como $(0{,}9;\ 0{,}9)$—, decides probar si **16 o 128 neuronas** mejoran la validación y eliges en qué época parar.
+* Con los **20 de prueba** (guardados bajo llave hasta el final), evalúas **una sola vez** el modelo definitivo que ya has elegido, para obtener una medida honesta de cómo rendirá con puntos que nunca influyeron en ninguna decisión.
+
 ### Sobreajuste y generalización
 
 Un modelo con muchos parámetros y pocos datos puede **memorizar** el conjunto de entrenamiento, ruido incluido, en lugar de aprender la regla general. Es el **sobreajuste** (*overfitting*), y se reconoce siempre por la misma firma en las curvas de pérdida:
@@ -179,12 +192,17 @@ Un modelo con muchos parámetros y pocos datos puede **memorizar** el conjunto d
 
 En la celda 7 lo verás en directo: con solo 60 ejemplos, el MLP alcanza su mínimo de pérdida de validación en las primeras épocas (hacia la 16); a partir de ahí la pérdida de validación llega a más que duplicarse, y al final el modelo acierta más del 90 % de los ejemplos de entrenamiento y solo en torno al 70 % de los de validación. La **generalización** es lo contrario: rendir en datos nuevos tan bien como en los de entrenamiento.
 
+**Por qué pasa esto en el ejemplo del círculo (4 neuronas ocultas frente a 128):** imagina que en los 60 puntos de entrenamiento hay **ruido** en las etiquetas (como ocurre en datos reales y en la celda 7): algún punto en $(0{,}95;\ 0{,}10)$ que geométricamente está dentro viene etiquetado como `1` («fuera»), otro en $(1{,}05;\ 0{,}05)$ viene como `0` («dentro») o, como en la celda 7, un 15 % de puntos cualquiera del plano llegan con la etiqueta cambiada.
+
+* Con **4 neuronas ocultas** (22 pesos), el modelo solo puede poner 4 rectas: no tiene libertad para retorcer la frontera alrededor de esos casos sueltos. Su problema no suele ser memorizar el ruido, sino quedarse demasiado simple en las esquinas (*infraajuste* o *underfitting*).
+* Con **128 neuronas ocultas** (642 pesos) entrenando muchas épocas sobre solo 60 puntos, tiene tantas alarmas disponibles que puede dedicar varias a dibujar «bolsillos» artificiales alrededor de cada punto ruidoso de entrenamiento. Así supera el 90 % de aciertos en entrenamiento (¡se ha aprendido hasta el ruido!), pero cuando llega un punto nuevo de validación cerca de uno de esos bolsillos, lo clasifica mal y la pérdida de validación se dispara.
+
 Las defensas habituales son estas (en `Lab4` usarás *dropout* y *weight decay*, y en `Lab5_S1`, LoRA):
 
-* **más datos** (la mejor, cuando se puede);
-* **parada temprana** (*early stopping*): quedarse con los pesos de la época con menor pérdida de validación;
-* **regularización**: técnicas que dificultan memorizar, como el *dropout* (apagar al azar una parte de las neuronas solo al entrenar; por eso existen `modelo.train()` y `modelo.eval()`) o el *weight decay* (penalizar pesos grandes);
-* **menos parámetros entrenables**, que es una de las razones de ser de LoRA en `Lab5_S1`.
+* **más datos** (la mejor, cuando se puede: con 6.000 puntos del círculo en vez de 60, los pocos puntos ruidosos dejan de engañar a la frontera);
+* **parada temprana** (*early stopping*): quedarse con los pesos de la época con menor pérdida de validación (en la celda 7, hacia la época 16, antes de que el MLP empiece a dibujar bolsillos para el ruido);
+* **regularización**: técnicas que dificultan memorizar, como el *dropout* (apagar al azar una parte de las neuronas ocultas solo al entrenar para que ninguna se especialice en un único punto ruidoso; por eso existen `modelo.train()` y `modelo.eval()`) o el *weight decay* (penalizar pesos grandes);
+* **menos parámetros entrenables** (por ejemplo, reducir neuronas ocultas en este problema, o adaptar solo unas pocas matrices de bajo rango con LoRA en `Lab5_S1`).
 
 En los laboratorios también usarás el sobreajuste a propósito como **prueba de humo**: si un modelo no es capaz de sobreajustar un único minilote (bajar su pérdida casi a cero), hay un error en el código.
 
@@ -198,7 +216,21 @@ La pérdida sirve para optimizar, pero para informar se usan **métricas** que s
   * **Exhaustividad** (*recall*, sensibilidad) = VP / (VP + FN): de lo que era positivo, cuánto encontró el modelo.
   * **F1** = $2 \cdot \dfrac{\text{precisión} \cdot \text{exhaustividad}}{\text{precisión} + \text{exhaustividad}}$, la media armónica de ambas.
 
-Ejemplo: de 100 reseñas, 20 son negativas (la clase positiva aquí). El modelo marca 25 como negativas, de las que 15 lo son. Entonces VP = 15, FP = 10 y FN = 5; precisión = 15/25 = 0,60; exhaustividad = 15/20 = 0,75; F1 = 2 · 0,60 · 0,75 / 1,35 ≈ 0,67. Con varias clases se calcula la F1 de cada una y se promedia (**F1 macro**); en `Lab2_S1` calcularás todas estas métricas para un clasificador de reseñas.
+**Siguiendo con nuestro MLP de 4 neuronas ocultas sobre los 20 puntos de prueba del círculo:** supón que la clase «positiva» que queremos detectar es **«fuera del círculo» (clase `1`)** —como si vigiláramos un perímetro de seguridad— y que en el conjunto de prueba hay **10 puntos realmente fuera** y **10 realmente dentro** (sin ruido en las etiquetas de prueba). Al evaluar el modelo exacto de las 4 alarmas en $\pm 1$:
+
+* De los 10 puntos que realmente están **fuera**, detecta **7** (**VP = 7**) y se le escapan **3** (**FN = 3**): puntos que cayeron en las esquinas del cuadrado —como $(0{,}9;\ 0{,}9)$, donde no salta ninguna alarma— o muy pegados a la frontera del cuadrado, donde la alarma es demasiado débil para vencer al sesgo de «dentro» *(con los pesos del ejemplo, «fuera» solo gana cuando una alarma supera $0{,}25$, es decir, por encima de $1{,}25$)*.
+* De los 10 puntos que realmente están **dentro**, acierta los **10** (**VN = 10**, **FP = 0**): todo punto dentro del círculo cumple $|x_1| < 1$ y $|x_2| < 1$, así que nunca puede encender ninguna de las 4 alarmas.
+
+Con esas cuatro cuentas salen todas las métricas:
+
+* **Exactitud:** $(7 + 10) / 20 = 17 / 20 = \mathbf{0{,}85}$ (acierta el 85 % de los puntos).
+* **Precisión:** $7 / (7 + 0) = 7 / 7 = \mathbf{1{,}00}$ (cuando salta la alarma y dice «fuera», acierta siempre: 100 %).
+* **Exhaustividad:** $7 / (7 + 3) = 7 / 10 = \mathbf{0{,}70}$ (solo caza el 70 % de los puntos que estaban fuera: aquí es donde se ven los 3 que se escapan).
+* **F1:** $2 \cdot \dfrac{1{,}00 \cdot 0{,}70}{1{,}00 + 0{,}70} = \dfrac{1{,}40}{1{,}70} \approx \mathbf{0{,}82}$.
+
+*(Fíjate en lo útil que es separar precisión y exhaustividad: el modelo no da ni una sola falsa alarma —precisión `1,00`—, pero deja escapar 3 de cada 10 puntos que están fuera —exhaustividad `0,70`—. Un solo número como «85 % de exactitud» oculta esa asimetría.)*
+
+Con varias clases se calcula la F1 de cada una y se promedia (**F1 macro**); en `Lab2_S1` calcularás todas estas métricas para un clasificador de reseñas.
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 7, la última del cuaderno porque reúne lo de todos los bloques. Completarás el `forward` de un MLP (TODO 7.1), la exactitud (TODO 7.2) y el paso de entrenamiento dentro del bucle de épocas y minilotes (TODO 7.3), y verás en una gráfica cómo el MLP supera al modelo lineal y cómo aparece el sobreajuste. Si partes de cero, haz la celda 7 al final, después de las celdas 1 a 6.
 
