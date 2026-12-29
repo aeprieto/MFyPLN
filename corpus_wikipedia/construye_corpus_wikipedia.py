@@ -118,7 +118,7 @@ def main():
                 if fallos_seguidos >= 12:
                     print("\nDemasiados 429/errores seguidos. Tu IP está limitada temporalmente por\n"
                           "Wikimedia. Opciones: (1) espera 15-30 min y reanuda; (2) baja --mb y --grnlimit;\n"
-                          "(3) usa la alternativa sin API en vivo (pídemela: volcado de Wikipedia / dataset).",
+                          "(3) usa un volcado estático de Wikipedia (dumps.wikimedia.org) o el corpus.txt ya incluido en Lab1/.",
                           file=sys.stderr)
                 time.sleep(espera); continue
 
@@ -137,8 +137,8 @@ def main():
             time.sleep(espera)                            # pausa cortés entre lotes
 
     print(f"\nHECHO: {args.out} · {total/1e6:.1f} MB · colócalo junto a los notebooks de los labs.")
-    print("Verificación rápida: abre Lab1_S1 con MODO_CORPUS='real' y comprueba que los sanity")
-    print("checks se comportan según las notas del profesor (T_SUB=1e-4, V grande, etc.).")
+    print("Verificación rápida: abre Lab1_S1 con MODO_CORPUS = \"real\" y comprueba que los sanity")
+    print("checks 1 y 2 salen en verde.")
 
 
 if __name__ == "__main__":
