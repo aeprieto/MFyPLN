@@ -1,21 +1,133 @@
 # Tema 0: nivelación práctica en matrices, *softmax*, entropía cruzada y *backpropagation*
 
 **Asignatura:** Modelos Fundacionales y Procesamiento del Lenguaje Natural (MFyPLN)  
-**Dedicación estimada:** 2,5 horas (lectura y comprobación con `Lab0_Nivelacion.ipynb`)
+**Dedicación estimada:** 2,5 horas si ya has estudiado redes neuronales; entre 6 y 8 horas si partes de cero (lectura, vídeos del Bloque 0.0 y comprobación con `Lab0_Nivelacion.ipynb`)
 
 ## Cómo usar este documento
 
 Este módulo reúne **únicamente** las herramientas matemáticas y las convenciones de PyTorch que vas a usar de forma continua desde el primer laboratorio (`Lab1_S1`). No es un curso de álgebra lineal ni de aprendizaje profundo: todo lo que no aparece aquí (determinantes, matrices inversas, formas canónicas o demostraciones formales de teoría de la información) se ha dejado fuera a propósito.
 
-Si has hecho el **cuestionario de autodiagnóstico del Tema 0** del campus virtual (12 preguntas, unos 20 minutos) antes de abrir este texto, ve directamente a los bloques correspondientes a las preguntas que hayas fallado o dejado en duda:
+**Si nunca has estudiado redes neuronales** (es habitual si tu grado se orientó a la ingeniería del software), empieza por el **Bloque 0.0**, que explica qué es una red neuronal, cómo se entrena y cómo se evalúa, con una ruta de vídeos y lecturas para ampliar. Los bloques 0.1 a 0.5 dan por sabido ese bloque.
+
+Si has hecho el **cuestionario de autodiagnóstico del Tema 0** del campus virtual (una pregunta inicial sin nota y 14 preguntas, unos 25 minutos) antes de abrir este texto, ve directamente a los bloques correspondientes a las preguntas que hayas fallado o dejado en duda:
 
 | Bloque de este documento | Preguntas del autodiagnóstico | Celda en `Lab0_Nivelacion.ipynb` |
 | :--- | :--- | :--- |
+| **0.0** Qué es una red neuronal y cómo aprende | Preguntas 13 y 14 (y la pregunta inicial) | Celda 7 (al final del cuaderno) |
 | **0.1** Matrices, vectores, depuración de formas y difusión | Preguntas 1, 2, 3 y 11 | Celdas 1, 2 (coseno) y 5 (difusión) |
 | **0.2** De *logits* a probabilidades: *softmax* estable | Preguntas 4 y 5 | Celda 2 |
 | **0.3** Medir el error: entropía cruzada en PyTorch | Preguntas 6 y 7 | Celda 3 |
 | **0.4** Gradiente, regla de la cadena y *backpropagation* | Preguntas 8, 9 y 10 | Celda 4 |
 | **0.5** Del cálculo suelto a un modelo: `nn.Module` y el optimizador | Pregunta 12 | Celda 6 |
+
+---
+
+## Bloque 0.0: qué es una red neuronal y cómo aprende
+
+> **Para quién es este bloque.** Si en el grado o en el primer cuatrimestre ya estudiaste redes neuronales (perceptrón multicapa, entrenamiento con *backpropagation*, conjuntos de entrenamiento y validación), basta con leerlo en diagonal. Si **nunca** has estudiado redes neuronales, empieza por aquí y sigue la ruta del final del bloque **antes** de los bloques 0.1 a 0.5. Cuenta con **6 a 8 horas** para todo el Tema 0 y empieza en cuanto se abra la asignatura, no la víspera de la primera sesión.
+
+Todo lo que harás en la asignatura, desde los *embeddings* de `Lab1` hasta el ajuste fino de `Lab5`, es una variación de una misma idea: **aprendizaje supervisado con una red neuronal**. Este bloque la explica de principio a fin con un ejemplo pequeño, sin texto todavía.
+
+### La idea en cuatro piezas
+
+Supón que queremos un programa que, dadas las dos coordenadas $(x_1, x_2)$ de un punto, diga si está **dentro de un círculo** (clase 0) o **fuera** (clase 1). En ingeniería del software lo resolverías escribiendo la regla (`x1**2 + x2**2 < 1`). En aprendizaje automático **no escribimos la regla**: la aprendemos a partir de ejemplos. Hacen falta cuatro piezas:
+
+| Pieza | Qué es | En el ejemplo del círculo | En un modelo de lenguaje (desde `Lab4`) |
+| :--- | :--- | :--- | :--- |
+| **Datos** | Pares (entrada, respuesta correcta) | 60 puntos con su clase | Textos: cada token es la respuesta correcta para los anteriores |
+| **Modelo** | Una función con **parámetros** ajustables (pesos) | Un MLP con 642 pesos | Un *Transformer* con millones o miles de millones de pesos |
+| **Pérdida** | Un número que mide lo mal que lo hace el modelo | Entropía cruzada de las 2 clases | Entropía cruzada sobre todo el vocabulario |
+| **Optimización** | Un procedimiento que cambia los pesos para que la pérdida baje | Descenso por gradiente (`Adam`) | El mismo |
+
+**Aprender** significa exactamente esto: ajustar los pesos para que la pérdida sea pequeña en los datos. Los bloques 0.2 y 0.3 explican la pérdida, el 0.4 cómo se calcula el gradiente para optimizar y el 0.5 cómo se escribe el modelo en PyTorch.
+
+### La neurona: una combinación lineal y una activación
+
+Una **neurona** recibe un vector de entrada $\mathbf{x}$, lo multiplica por un vector de pesos $\mathbf{w}$, suma un sesgo $b$ y aplica una función de **activación** $f$:
+
+$$
+h = f(\mathbf{w} \cdot \mathbf{x} + b)
+$$
+
+Con $\mathbf{x} = (0{,}5;\ -1)$, $\mathbf{w} = (2;\ 1)$ y $b = 0{,}3$, la parte lineal vale $2 \cdot 0{,}5 + 1 \cdot (-1) + 0{,}3 = 0{,}3$. Con la activación más usada, la **ReLU**, $f(z) = \max(0, z)$, la neurona da $h = 0{,}3$; si la parte lineal hubiera salido negativa, daría $0$.
+
+Una **capa** son muchas neuronas que reciben la misma entrada, cada una con sus pesos. Si apilamos sus vectores de pesos como filas de una matriz $W$, toda la capa se calcula con un único producto matricial: $\mathbf{h} = f(W\mathbf{x} + \mathbf{b})$. Por eso el Bloque 0.1 insiste tanto en las formas: **una capa de una red neuronal es un producto de matrices seguido de una activación**. En PyTorch, la parte lineal es `nn.Linear` y la activación, `F.relu`.
+
+### Por qué hace falta la no linealidad: el perceptrón multicapa (MLP)
+
+Un **perceptrón multicapa** (MLP, *multilayer perceptron*) encadena capas: la entrada pasa por una o varias **capas ocultas** y termina en una **capa de salida** que produce un *logit* por clase:
+
+```python
+h = F.relu(capa_oculta(x))   # (B, 2) -> (B, 128): 128 neuronas ocultas
+logits = capa_salida(h)      # (B, 128) -> (B, 2): un logit por clase
+```
+
+La activación no es un detalle. **Sin ella, dos capas lineales seguidas equivalen a una sola**: $W_2(W_1\mathbf{x}) = (W_2W_1)\mathbf{x}$, que sigue siendo una matriz por $\mathbf{x}$. Un modelo lineal solo puede separar las clases con una **recta** (un hiperplano en general), y ninguna recta separa el interior de un círculo de su exterior. La ReLU «dobla» el espacio en cada neurona, y con suficientes neuronas el MLP puede aproximar fronteras tan curvas como haga falta. En la celda 7 del cuaderno comprobarás que, en el problema del círculo, el modelo lineal se queda en torno al 60 % de aciertos y el MLP se acerca al 80 %.
+
+Verás este mismo bloque «lineal, ReLU (o GELU), lineal» dentro de cada capa del *Transformer* (la *feed-forward network* de `Lab3_S2`), y verás capas lineales que se adaptan en `Lab5_S1` (LoRA).
+
+### Entrenar: épocas, minilotes e hiperparámetros
+
+Calcular la pérdida con **todos** los datos a la vez para dar un solo paso sería lento con conjuntos grandes. Por eso:
+
+* Se baraja el conjunto de entrenamiento y se divide en **minilotes** (*minibatches*) de $B$ ejemplos (16, 32, 64…). Con cada minilote se da **un paso** del bucle de entrenamiento del Bloque 0.4: `zero_grad`, *forward*, pérdida, `backward`, `step`.
+* Una **época** es una pasada completa por todos los datos de entrenamiento. Con 60 ejemplos y $B = 16$, una época son 4 pasos (16 + 16 + 16 + 12).
+* Los **hiperparámetros** son lo que decides tú y no aprende el modelo: la tasa de aprendizaje (`lr`), el tamaño del minilote, el número de épocas, el número de neuronas ocultas… Los pesos los aprende el optimizador; los hiperparámetros los eliges probando.
+
+### Entrenamiento, validación y prueba
+
+El objetivo no es acertar en los datos que el modelo ya ha visto, sino en **datos nuevos**. Por eso los ejemplos se reparten en tres conjuntos disjuntos:
+
+| Conjunto | Para qué se usa | ¿Influye en los pesos? |
+| :--- | :--- | :--- |
+| **Entrenamiento** (*train*) | Calcular la pérdida y los gradientes en cada paso | Sí, directamente |
+| **Validación** (*validation*, *dev*) | Medir cada cierto tiempo cómo generaliza; elegir hiperparámetros y en qué época parar | Indirectamente: lo usas tú para decidir |
+| **Prueba** (*test*) | Dar la cifra final, **una sola vez**, al terminar | No. Si lo consultas para decidir, deja de ser una medida honesta |
+
+Durante el entrenamiento se mide la pérdida en validación con el modelo en modo evaluación (`modelo.eval()` y `torch.no_grad()`, Bloque 0.5), sin dar ningún paso de optimización.
+
+### Sobreajuste y generalización
+
+Un modelo con muchos parámetros y pocos datos puede **memorizar** el conjunto de entrenamiento, ruido incluido, en lugar de aprender la regla general. Es el **sobreajuste** (*overfitting*), y se reconoce siempre por la misma firma en las curvas de pérdida:
+
+* la pérdida de **entrenamiento** sigue bajando, época tras época;
+* la pérdida de **validación** baja al principio, llega a un mínimo y **empieza a subir**;
+* la exactitud en entrenamiento acaba muy por encima de la exactitud en validación.
+
+En la celda 7 lo verás en directo: con solo 60 ejemplos, el MLP alcanza su mínimo de pérdida de validación en las primeras épocas (hacia la 16); a partir de ahí la pérdida de validación llega a más que duplicarse, y al final el modelo acierta más del 90 % de los ejemplos de entrenamiento y solo en torno al 70 % de los de validación. La **generalización** es lo contrario: rendir en datos nuevos tan bien como en los de entrenamiento.
+
+Las defensas habituales son estas (en `Lab4` usarás *dropout* y *weight decay*, y en `Lab5_S1`, LoRA):
+
+* **más datos** (la mejor, cuando se puede);
+* **parada temprana** (*early stopping*): quedarse con los pesos de la época con menor pérdida de validación;
+* **regularización**: técnicas que dificultan memorizar, como el *dropout* (apagar al azar una parte de las neuronas solo al entrenar; por eso existen `modelo.train()` y `modelo.eval()`) o el *weight decay* (penalizar pesos grandes);
+* **menos parámetros entrenables**, que es una de las razones de ser de LoRA en `Lab5_S1`.
+
+En los laboratorios también usarás el sobreajuste a propósito como **prueba de humo**: si un modelo no es capaz de sobreajustar un único minilote (bajar su pérdida casi a cero), hay un error en el código.
+
+### Medir: exactitud, precisión, exhaustividad y F1
+
+La pérdida sirve para optimizar, pero para informar se usan **métricas** que se interpretan directamente. En clasificación:
+
+* **Exactitud** (*accuracy*): fracción de ejemplos bien clasificados. Es engañosa con clases desequilibradas: si el 95 % de los correos no son *spam*, un modelo que diga siempre «no es *spam*» tiene un 95 % de exactitud y no sirve para nada.
+* Para una clase concreta (la «positiva»), con VP = verdaderos positivos, FP = falsos positivos y FN = falsos negativos:
+  * **Precisión** = VP / (VP + FP): de lo que el modelo marcó como positivo, cuánto lo era.
+  * **Exhaustividad** (*recall*, sensibilidad) = VP / (VP + FN): de lo que era positivo, cuánto encontró el modelo.
+  * **F1** = $2 \cdot \dfrac{\text{precisión} \cdot \text{exhaustividad}}{\text{precisión} + \text{exhaustividad}}$, la media armónica de ambas.
+
+Ejemplo: de 100 reseñas, 20 son negativas (la clase positiva aquí). El modelo marca 25 como negativas, de las que 15 lo son. Entonces VP = 15, FP = 10 y FN = 5; precisión = 15/25 = 0,60; exhaustividad = 15/20 = 0,75; F1 = 2 · 0,60 · 0,75 / 1,35 ≈ 0,67. Con varias clases se calcula la F1 de cada una y se promedia (**F1 macro**); en `Lab2_S1` calcularás todas estas métricas para un clasificador de reseñas.
+
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 7, la última del cuaderno porque reúne lo de todos los bloques. Completarás el `forward` de un MLP (TODO 7.1), la exactitud (TODO 7.2) y el paso de entrenamiento dentro del bucle de épocas y minilotes (TODO 7.3), y verás en una gráfica cómo el MLP supera al modelo lineal y cómo aparece el sobreajuste. Si partes de cero, haz la celda 7 al final, después de las celdas 1 a 6.
+
+### Ruta previa si nunca has estudiado redes neuronales
+
+Este bloque es un resumen. Si los conceptos son nuevos para ti, lee o mira **primero** una explicación más pausada y vuelve después:
+
+1. **Vídeos de 3Blue1Brown sobre redes neuronales**, capítulos 1 a 4 (en inglés, con subtítulos en castellano; alrededor de una hora en total): qué es una red neuronal, cómo aprende con descenso por gradiente y qué hace *backpropagation*, con animaciones muy claras. [3blue1brown.com/topics/neural-networks](https://www.3blue1brown.com/topics/neural-networks)
+2. **Curso intensivo de aprendizaje automático de Google** (*Machine Learning Crash Course*), módulos de regresión lineal, regresión logística, clasificación (incluye exactitud, precisión y exhaustividad), datos (conjuntos de entrenamiento, validación y prueba; sobreajuste) y redes neuronales. Interfaz disponible en español. [developers.google.com/machine-learning/crash-course](https://developers.google.com/machine-learning/crash-course?hl=es)
+3. **Apuntes de CC6205 de la Universidad de Chile**, en castellano, capítulos 5 (*Modelos lineales*) y 6 (*Redes neuronales*), si prefieres una exposición escrita con más detalle matemático. [Apuntes en PDF](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf)
+
+Con los vídeos de 3Blue1Brown y este bloque tienes suficiente para seguir; los otros dos son para quien quiera más.
 
 ---
 
@@ -345,5 +457,5 @@ En el primer reto de `Lab1_S1` te daremos `__init__` ya escrito y tendrás que e
 
 ## Cierre práctico y lecturas de respaldo
 
-1. **Verifica que dominas los cinco bloques:** abre `Lab0_Nivelacion.ipynb` y completa las celdas 1 a 6 (la celda 0 solo prepara el entorno) hasta pasar todos los bloques `assert` sin errores.
+1. **Verifica que dominas los seis bloques:** abre `Lab0_Nivelacion.ipynb` y completa las celdas 1 a 7 (la celda 0 solo prepara el entorno) hasta pasar todos los bloques `assert` sin errores.
 2. **Lectura de respaldo opcional en castellano:** si quieres una exposición más extensa de modelos lineales, *softmax* y redes neuronales clásicas, consulta los **capítulos 5 (*Modelos lineales*) y 6 (*Redes neuronales*)** de los [apuntes de CC6205 de la Universidad de Chile](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf).

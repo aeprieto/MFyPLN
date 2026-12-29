@@ -15,12 +15,13 @@
 
 ## Tema 0: nivelación práctica en matrices, *softmax*, entropía cruzada y *backpropagation*
 
-**Objetivo:** asegurar el dominio mínimo de operaciones matriciales, estabilidad numérica de *softmax*, contrato de `CrossEntropyLoss`, difusión, bucle de entrenamiento y construcción de modelos con `nn.Module` en PyTorch antes de abrir `Lab1_S1`.
+**Objetivo:** asegurar que se entiende qué es una red neuronal y cómo se entrena y se evalúa, y el dominio mínimo de operaciones matriciales, estabilidad numérica de *softmax*, contrato de `CrossEntropyLoss`, difusión, bucle de entrenamiento y construcción de modelos con `nn.Module` en PyTorch antes de abrir `Lab1_S1`.
 
 ### Mapa de lecturas por apartados
 
 | Apartado del Tema 0 | Recurso principal | Lectura de respaldo (ES) |
 | :--- | :--- | :--- |
+| **0.0** Qué es una red neuronal y cómo aprende (MLP, entrenamiento y validación, sobreajuste, métricas) | `Lab0/README.md` (Bloque 0.0) + `Lab0_Nivelacion.ipynb` (Celda 7) | [Apuntes CC6205 — Cap. 5 y 6](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf). Si partes de cero, antes: [vídeos de 3Blue1Brown sobre redes neuronales](https://www.3blue1brown.com/topics/neural-networks) (EN, subtítulos en castellano) y el [curso intensivo de aprendizaje automático de Google](https://developers.google.com/machine-learning/crash-course?hl=es) |
 | **0.1** Matrices, vectores, *one-hot* y similitud del coseno | `Lab0/README.md` (Bloque 0.1) + `Lab0_Nivelacion.ipynb` (Celdas 1, 2 y 5) | [Apuntes CC6205 — Cap. 5 (*Modelos lineales*)](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf) |
 | **0.2** De *logits* a probabilidades (*softmax* estable) | `Lab0/README.md` (Bloque 0.2) + `Lab0_Nivelacion.ipynb` (Celda 2) | [Apuntes CC6205 — Cap. 5](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf) |
 | **0.3** Entropía cruzada y contrato en PyTorch | `Lab0/README.md` (Bloque 0.3) + `Lab0_Nivelacion.ipynb` (Celda 3) | [Apuntes CC6205 — Cap. 5 y 6](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf) |
