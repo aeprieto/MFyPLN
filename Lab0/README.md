@@ -30,7 +30,9 @@ Todo lo que harás en la asignatura, desde los *embeddings* de `Lab1` hasta el a
 
 ### La idea en cuatro piezas
 
-Supón que queremos un programa que, dadas las dos coordenadas $(x_1, x_2)$ de un punto, diga si está **dentro de un círculo** (clase 0) o **fuera** (clase 1). En ingeniería del software lo resolverías escribiendo la regla (`x1**2 + x2**2 < 1`). En aprendizaje automático **no escribimos la regla**: la aprendemos a partir de ejemplos. Hacen falta cuatro piezas:
+
+
+Supón que queremos un programa que, dadas las dos coordenadas $(x_1, x_2)$ de un punto, diga si está **dentro de un círculo de radio 1 centrado en el origen** (clase 0) o **fuera** (clase 1). En programación tradicional lo resolverías escribiendo la regla (`0 if x1**2 + x2**2 < 1 else 1`). En aprendizaje automático **no escribimos la regla**: la aprendemos a partir de ejemplos. Hacen falta cuatro piezas:
 
 | Pieza | Qué es | En el ejemplo del círculo | En un modelo de lenguaje (desde `Lab4`) |
 | :--- | :--- | :--- | :--- |
