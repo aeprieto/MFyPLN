@@ -15,16 +15,17 @@
 
 ## Tema 0: nivelación práctica en matrices, *softmax*, entropía cruzada y *backpropagation*
 
-**Objetivo:** asegurar el dominio mínimo de operaciones matriciales, estabilidad numérica de *softmax*, contrato de `CrossEntropyLoss` y bucle de entrenamiento en PyTorch antes de abrir `Lab1_S1`.
+**Objetivo:** asegurar el dominio mínimo de operaciones matriciales, estabilidad numérica de *softmax*, contrato de `CrossEntropyLoss`, difusión, bucle de entrenamiento y construcción de modelos con `nn.Module` en PyTorch antes de abrir `Lab1_S1`.
 
 ### Mapa de lecturas por apartados
 
 | Apartado del Tema 0 | Recurso principal | Lectura de respaldo (ES) |
 | :--- | :--- | :--- |
-| **0.1** Matrices, vectores, *one-hot* y similitud del coseno | `Lab0/README.md` (Bloque 0.1) + `Lab0_Nivelacion.ipynb` (Celda 1) | [Apuntes CC6205 — Cap. 5 (*Modelos lineales*)](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf) |
+| **0.1** Matrices, vectores, *one-hot* y similitud del coseno | `Lab0/README.md` (Bloque 0.1) + `Lab0_Nivelacion.ipynb` (Celdas 1, 2 y 5) | [Apuntes CC6205 — Cap. 5 (*Modelos lineales*)](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf) |
 | **0.2** De *logits* a probabilidades (*softmax* estable) | `Lab0/README.md` (Bloque 0.2) + `Lab0_Nivelacion.ipynb` (Celda 2) | [Apuntes CC6205 — Cap. 5](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf) |
 | **0.3** Entropía cruzada y contrato en PyTorch | `Lab0/README.md` (Bloque 0.3) + `Lab0_Nivelacion.ipynb` (Celda 3) | [Apuntes CC6205 — Cap. 5 y 6](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf) |
 | **0.4** Gradiente, regla de la cadena y *backpropagation* | `Lab0/README.md` (Bloque 0.4) + `Lab0_Nivelacion.ipynb` (Celda 4) | [Apuntes CC6205 — Cap. 6 (*Redes neuronales*)](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf) |
+| **0.5** Del cálculo suelto a un modelo: `nn.Module` y el optimizador | `Lab0/README.md` (Bloque 0.5) + `Lab0_Nivelacion.ipynb` (Celda 6) | [Tutorial oficial de PyTorch — *Build the Neural Network*](https://pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html) (EN) |
 
 * **Nota práctica:** haz primero el **cuestionario de autodiagnóstico del Tema 0** del campus virtual para identificar qué bloques necesitas repasar y cuáles puedes saltar directamente.
 

@@ -1,20 +1,21 @@
 # Tema 0: nivelación práctica en matrices, *softmax*, entropía cruzada y *backpropagation*
 
 **Asignatura:** Modelos Fundacionales y Procesamiento del Lenguaje Natural (MFyPLN)  
-**Dedicación estimada:** 2 horas (lectura y comprobación con `Lab0_Nivelacion.ipynb`)
+**Dedicación estimada:** 2,5 horas (lectura y comprobación con `Lab0_Nivelacion.ipynb`)
 
 ## Cómo usar este documento
 
 Este módulo reúne **únicamente** las herramientas matemáticas y las convenciones de PyTorch que vas a usar de forma continua desde el primer laboratorio (`Lab1_S1`). No es un curso de álgebra lineal ni de aprendizaje profundo: todo lo que no aparece aquí (determinantes, matrices inversas, formas canónicas o demostraciones formales de teoría de la información) se ha dejado fuera a propósito.
 
-Si has hecho el **cuestionario de autodiagnóstico del Tema 0** del campus virtual (10 preguntas, unos 15 minutos) antes de abrir este texto, ve directamente a los bloques correspondientes a las preguntas que hayas fallado o dejado en duda:
+Si has hecho el **cuestionario de autodiagnóstico del Tema 0** del campus virtual (12 preguntas, unos 20 minutos) antes de abrir este texto, ve directamente a los bloques correspondientes a las preguntas que hayas fallado o dejado en duda:
 
 | Bloque de este documento | Preguntas del autodiagnóstico | Celda en `Lab0_Nivelacion.ipynb` |
 | :--- | :--- | :--- |
-| **0.1** Matrices, vectores y depuración de formas | Preguntas 1, 2 y 3 | Celda 1 (y parte de la 2) |
+| **0.1** Matrices, vectores, depuración de formas y difusión | Preguntas 1, 2, 3 y 11 | Celdas 1, 2 (coseno) y 5 (difusión) |
 | **0.2** De *logits* a probabilidades: *softmax* estable | Preguntas 4 y 5 | Celda 2 |
 | **0.3** Medir el error: entropía cruzada en PyTorch | Preguntas 6 y 7 | Celda 3 |
 | **0.4** Gradiente, regla de la cadena y *backpropagation* | Preguntas 8, 9 y 10 | Celda 4 |
+| **0.5** Del cálculo suelto a un modelo: `nn.Module` y el optimizador | Pregunta 12 | Celda 6 |
 
 ---
 
@@ -74,6 +75,27 @@ $$\cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}
 En el Tema 1 usarás la similitud del coseno para buscar palabras vecinas y resolver analogías porque te interesa comparar **orientaciones semánticas** con independencia de la frecuencia o norma del vector.
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 2, TODO 2.1.
+
+### Difusión (*broadcasting*) y reducciones por eje
+
+**Reducciones por eje.** `x.sum(dim=k)`, `x.mean(dim=k)` o `torch.linalg.norm(x, dim=k)` operan a lo largo del eje `k` y lo **eliminan**: un tensor `(B, T, d)` sumado con `dim=1` queda `(B, d)`. Con `keepdim=True`, el eje se conserva con tamaño `1`: `(B, 1, d)`. NumPy hace lo mismo, pero el argumento se llama `axis` en lugar de `dim`.
+
+**Difusión.** Cuando operas dos tensores de formas distintas, PyTorch:
+1. alinea las formas **por la derecha** y, si a uno le faltan ejes, se los añade a la izquierda con tamaño `1`;
+2. en cada eje, las dos formas tienen que coincidir o una de ellas tiene que valer `1`; la que vale `1` se «estira» (sin copiar memoria).
+
+| Operación | Formas | Resultado | Dónde la verás |
+| :--- | :--- | :--- | :--- |
+| Normalizar filas | `(V, D) / (V, 1)` | `(V, D)` | Vecinos y analogías en `Lab1_S2` |
+| Aplicar una máscara de tokens reales | `(B, T, d) * (B, T, 1)` | `(B, T, d)` | Media que ignora el relleno en `Lab2_S1` |
+| Dividir cada ejemplo por su longitud | `(B, d) / (B, 1)` | `(B, d)` | `Lab2_S1` |
+| Máscara causal sobre un lote de atenciones | `(B, nh, T, T)` con `(T, T)` | `(B, nh, T, T)` | `Lab3_S1` y `Lab3_S2` |
+
+Por eso `keepdim=True` es tan útil: la norma de cada fila de una matriz `(V, D)` es `(V,)`, que no se puede dividir con `(V, D)` (se alinearía con los `D` de la derecha); con `keepdim=True` es `(V, 1)` y se reparte por la fila. Si se te olvida, PyTorch suele avisar con un error del tipo *«The size of tensor a must match the size of tensor b»*: es la difusión diciéndote que las formas no encajan.
+
+* **El error silencioso clásico:** sumar un vector `(B,)` con una columna `(B, 1)` **no da error**: `(B,)` se alinea como `(1, B)` y el resultado es una matriz `(B, B)`. Si esperabas `(B,)`, todo lo que venga después estará mal sin que nada falle. Cuando una forma te sorprenda, imprímela.
+
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 5, TODO 5.1 (normalizar filas y comparar con todas a la vez), 5.2 (media enmascarada) y 5.3 (predecir la forma de `(B,) + (B, 1)`).
 
 ---
 
@@ -176,6 +198,24 @@ print(f"Correcta: {loss_ok.item():.4f} | Doble softmax (mal): {loss_mal.item():.
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 3, TODO 3.1 (la pérdida a mano), 3.2 (con `F.cross_entropy`) y 3.3 (el error de pasarle probabilidades).
 
+### De la entropía cruzada a `gather`: la log-probabilidad de la clase correcta
+
+La entropía cruzada es, literalmente, **menos el logaritmo de la probabilidad de la clase correcta**: $L = -\ln p_y = -\text{log\_softmax}(\mathbf{z})_y$. Para un único ejemplo basta con indexar, pero cuando tienes una **secuencia** de $T$ posiciones (*logits* de forma `(T, V)` y un token correcto distinto en cada posición, forma `(T,)`) necesitas sacar, de cada fila, la columna de su token. Eso es lo que hace `gather`:
+
+```python
+logp = F.log_softmax(logits, dim=-1)                        # (T, V): log-probabilidades
+logp_tokens = logp.gather(-1, ids.unsqueeze(-1)).squeeze(-1) # (T, 1) -> (T,)
+logp_secuencia = logp_tokens.sum()                           # log p(secuencia completa)
+```
+
+* `gather(-1, indices)` toma, en el último eje, la posición que indica cada índice. Exige que `indices` tenga **el mismo número de ejes** que el tensor: por eso `ids` `(T,)` pasa a `(T, 1)` con `unsqueeze(-1)`, y el resultado `(T, 1)` vuelve a `(T,)` con `squeeze(-1)`.
+* La suma de `logp_tokens` es **menos la entropía cruzada sumada**: `-F.cross_entropy(logits, ids, reduction="sum")`.
+* Usa `F.log_softmax` y no `torch.log(F.softmax(...))`: da lo mismo matemáticamente, pero es más estable cuando las probabilidades son diminutas.
+
+Lo necesitarás en `Lab5_S3`, para calcular la log-probabilidad de una respuesta completa (la base del alineamiento con DPO). En `Lab6` verás la misma idea con `F.cross_entropy(..., reduction="sum")`: la pérdida sumada sobre una secuencia es menos su log-probabilidad, y sirve para estudiar contaminación y memorización.
+
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 3, TODO 3.4.
+
 ---
 
 ## Bloque 0.4: gradiente, regla de la cadena y *backpropagation*
@@ -270,7 +310,40 @@ for x_batch, y_batch in dataloader:
 
 ---
 
+## Bloque 0.5: del cálculo suelto a un modelo (`nn.Module` y el optimizador)
+
+En los bloques anteriores has trabajado con tensores sueltos (`W`, `U`) y has actualizado los pesos a mano. En todos los laboratorios, en cambio, los modelos se escriben como **clases que heredan de `nn.Module`**, y la actualización la hace un **optimizador**. El patrón es siempre el mismo:
+
+```python
+import torch.nn as nn
+
+class MiniModelo(nn.Module):
+    def __init__(self, V, D):
+        super().__init__()                         # obligatorio: prepara el registro de parámetros
+        self.emb = nn.Embedding(V, D)              # capa con pesos (V, D)
+        self.salida = nn.Linear(D, V, bias=False)  # capa con pesos (V, D): calcula h @ weight.T
+
+    def forward(self, idx):                        # idx: (B,) índices de palabra
+        h = self.emb(idx)                          # (B, D)
+        return self.salida(h)                      # (B, V) logits crudos
+
+modelo = MiniModelo(V=5, D=3)
+logits = modelo(torch.tensor([0, 1]))              # llamar al modelo ejecuta forward -> (2, 5)
+opt = torch.optim.SGD(modelo.parameters(), lr=0.1) # el optimizador recibe los parámetros registrados
+```
+
+* **`__init__` crea las capas; `forward` hace el cálculo.** Todo lo que asignas como `self.algo = nn.Capa(...)` queda registrado: aparece en `modelo.parameters()` (lo que optimiza el optimizador), en `print(modelo)` y al guardar el modelo. Nunca llames a `modelo.forward(x)` directamente: usa `modelo(x)`.
+* **`nn.Linear(entrada, salida)` guarda sus pesos como `(salida, entrada)`** y calcula `x @ weight.T + bias` (es el caso de la transpuesta del Bloque 0.1).
+* **El optimizador sustituye a la actualización a mano** de la celda 4: `opt.step()` hace `w -= lr * w.grad` para cada parámetro (con `SGD`; `Adam`, que usarás en los laboratorios, ajusta además el tamaño del paso de cada parámetro), y `opt.zero_grad()` pone los gradientes a cero.
+* **`modelo.train()` y `modelo.eval()`** cambian el comportamiento de capas como *dropout*, que solo debe actuar al entrenar. Para evaluar, combina `modelo.eval()` con `torch.no_grad()`, que además evita construir el grafo de gradientes.
+
+En el primer reto de `Lab1_S1` te daremos `__init__` ya escrito y tendrás que escribir `forward`; en `Lab2`, `Lab3` y `Lab4` escribirás clases cada vez más completas, y en `Lab5_S1`, una capa propia (`LoRALinear`) con `nn.Parameter`.
+
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 6, TODO 6.1 (`__init__`), 6.2 (`forward`) y 6.3 (un paso con el optimizador, que debe dar exactamente lo mismo que el paso a mano de la celda 4).
+
+---
+
 ## Cierre práctico y lecturas de respaldo
 
-1. **Verifica que dominas los cuatro bloques:** abre `Lab0_Nivelacion.ipynb` y completa las celdas 1 a 4 (la celda 0 solo prepara el entorno) hasta pasar todos los bloques `assert` sin errores.
+1. **Verifica que dominas los cinco bloques:** abre `Lab0_Nivelacion.ipynb` y completa las celdas 1 a 6 (la celda 0 solo prepara el entorno) hasta pasar todos los bloques `assert` sin errores.
 2. **Lectura de respaldo opcional en castellano:** si quieres una exposición más extensa de modelos lineales, *softmax* y redes neuronales clásicas, consulta los **capítulos 5 (*Modelos lineales*) y 6 (*Redes neuronales*)** de los [apuntes de CC6205 de la Universidad de Chile](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf).
