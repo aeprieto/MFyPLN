@@ -449,6 +449,8 @@ opt = torch.optim.SGD(modelo.parameters(), lr=0.1) # el optimizador recibe los p
 * **El optimizador sustituye a la actualización a mano** de la celda 4: `opt.step()` hace `w -= lr * w.grad` para cada parámetro (con `SGD`; `Adam`, que usarás en los laboratorios, ajusta además el tamaño del paso de cada parámetro), y `opt.zero_grad()` pone los gradientes a cero.
 * **`modelo.train()` y `modelo.eval()`** cambian el comportamiento de capas como *dropout*, que solo debe actuar al entrenar. Para evaluar, combina `modelo.eval()` con `torch.no_grad()`, que además evita construir el grafo de gradientes.
 
+> 🧰 **CPU, GPU y `device`.** En `Lab0` todo se ejecuta en CPU, pero desde `Lab1_S1` cada cuaderno elige un dispositivo (`device`: `cuda`, `mps` en un Mac o `cpu`). La regla es una sola: **el modelo y todos los tensores que le pasas deben estar en el mismo `device`**; si no, PyTorch se detiene con `RuntimeError: Expected all tensors to be on the same device`. Un modelo se mueve con `modelo.to(device)`; un tensor hay que reasignarlo, `x = x.to(device)`, o crearlo ya allí, `torch.tensor([...], device=device)`. Y para imprimirlo con NumPy o dibujarlo con matplotlib, un tensor que está en la GPU o que lleva gradiente se pasa antes por `t.detach().cpu().numpy()`.
+
 En el primer reto de `Lab1_S1` te daremos `__init__` ya escrito y tendrás que escribir `forward`; en `Lab2`, `Lab3` y `Lab4` escribirás clases cada vez más completas, y en `Lab5_S1`, una capa propia (`LoRALinear`) con `nn.Parameter`.
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 6, TODO 6.1 (`__init__`), 6.2 (`forward`) y 6.3 (un paso con el optimizador, que debe dar exactamente lo mismo que el paso a mano de la celda 4).
