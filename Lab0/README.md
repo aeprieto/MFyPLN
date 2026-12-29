@@ -36,6 +36,8 @@ $$X W^T : \quad (32, 128) \times (128, 64) \to (32, 64)$$
 
 Ese mismo encaje mediante transpuesta lo volverás a ver al calcular similitudes entre secuencias en Skip-gram y en el producto $QK^T$ de los Transformers.
 
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celdas 1 y 2, en las comprobaciones de forma de `h_matmul` (TODO 1.2) y de `logits` (TODO 2.2).
+
 ### Multiplicar por un vector *one-hot* es leer una fila
 
 Para introducir palabras en un modelo, asignamos a cada palabra del vocabulario (de tamaño $V$) un índice entero $i \in \{0, 1, \dots, V-1\}$. Su representación *one-hot* como vector fila $\mathbf{x}$ de forma $(1, V)$ tiene un `1` en la columna $i$ y `0` en todas las demás.
@@ -49,6 +51,8 @@ Al multiplicar $\mathbf{x}_{\text{rey}} W$ (forma `(1, 5) @ (5, 3) -> (1, 3)`), 
 $$\mathbf{x}_{\text{rey}} W = \begin{pmatrix} 1 & 2 & -1 \end{pmatrix} = W[0]$$
 
 **Idea clave para el Tema 1:** una capa de *embeddings* (`nn.Embedding(V, D)`) **es matemáticamente una multiplicación por un vector *one-hot***, implementada como un acceso directo por índice (`W[i]`) para no desperdiciar tiempo multiplicando miles de ceros. Si quieres conservar la dimensión de lote `(1, D)` al indexar una sola fila en PyTorch, usa `W[i].unsqueeze(0)`.
+
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 1, TODO 1.1 a 1.3 (la comprobación final verifica que `one-hot @ W` coincide con la fila extraída).
 
 ### Producto escalar frente a similitud del coseno
 
@@ -68,6 +72,8 @@ $$\cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}
     * La similitud del coseno **no cambia**: $\cos(\mathbf{u}, \mathbf{v}') = \frac{72}{5 \cdot 15} = 0{,}96$.
 
 En el Tema 1 usarás la similitud del coseno para buscar palabras vecinas y resolver analogías porque te interesa comparar **orientaciones semánticas** con independencia de la frecuencia o norma del vector.
+
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 2, TODO 2.1.
 
 ---
 
@@ -109,6 +115,8 @@ print(softmax_estable(z))                     # [[0.1065, 0.7870, 0.1065]]
 assert torch.allclose(softmax_estable(z), F.softmax(z, dim=-1))
 ```
 
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 2, TODO 2.3 (la última comprobación prueba tu *softmax* con *logits* muy grandes).
+
 ### El efecto de escalar (multiplicar o dividir) los *logits*
 
 *Softmax* es invariante a **sumar** una constante, pero **muy sensible a multiplicar o dividir** por una constante positiva:
@@ -120,6 +128,8 @@ assert torch.allclose(softmax_estable(z), F.softmax(z, dim=-1))
 | $[0{,}2,\, 0{,}4]$ | Dividir entre $5$ | $[0{,}45,\, 0{,}55]$ | Mucho más plana |
 
 Quédate con esta intuición: en los Temas 3 y 4 reaparecerá dos veces —al dividir el producto $QK^T$ por $\sqrt{d_k}$ para evitar que *softmax* se sature con gradientes diminutos, y al ajustar la **temperatura** $T$ al generar texto con un LLM—.
+
+> 🧪 **Sin ejercicio en el cuaderno:** lo pondrás en práctica con la temperatura de muestreo en `Lab2_S2` y con la división por $\sqrt{d_k}$ en `Lab3_S1`.
 
 ---
 
@@ -163,6 +173,8 @@ print(f"Correcta: {loss_ok.item():.4f} | Doble softmax (mal): {loss_mal.item():.
 ```
 
 * **Nota para `Lab1_S1` (*negative sampling*):** cuando el problema no sea elegir 1 palabra entre $V$ clases, sino decidir si un par `(palabra_central, palabra_candidata)` es positivo (`1`) o negativo (`0`), usarás clasificación binaria con la **sigmoide logarítmica**, `F.logsigmoid`: la pérdida de cada par es `-F.logsigmoid(logit)` para los positivos y `-F.logsigmoid(-logit)` para los negativos (es lo mismo que calcula `nn.BCEWithLogitsLoss()`). La regla es idéntica: se trabaja con el **logit crudo** (antes de la sigmoide), nunca con una probabilidad.
+
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 3, TODO 3.1 (la pérdida a mano), 3.2 (con `F.cross_entropy`) y 3.3 (el error de pasarle probabilidades).
 
 ---
 
@@ -229,11 +241,15 @@ loss.backward()
 print(f"dL/dw = {w.grad.item():.2f}, dL/db = {b.grad.item():.2f}")  # -1.00, -0.50
 ```
 
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 4, TODO 4.1 (`backward`) y 4.2 (actualización de los pesos), con el mismo esquema aplicado a un modelo de *embeddings*.
+
 ### Gradientes dispersos en tablas de *embeddings*
 
 Supón ahora el modelo mínimo de `Lab0`: extraes una única fila `h = W[i]` de una matriz de *embeddings* $W$ de forma `(V, D)`, la proyectas con `logits = h @ U` y calculas `L = F.cross_entropy(logits, target)`.
 
 La indexación `W[i]` es totalmente diferenciable en PyTorch (mantiene intacto el grafo de `autograd`). Al llamar a `L.backward()`, el gradiente fluye por la regla de la cadena desde `L` hacia `U`, de ahí hacia `h` y finalmente hacia `W`. Como las filas $j \neq i$ **no participaron en el cálculo de `h`**, su derivada parcial respecto a `L` es exactamente cero: en `W.grad`, **únicamente la fila $i$ consultada puede tener valores distintos de cero**. En `Lab1_S1` verás que esta misma propiedad hace que Skip-gram solo actualice los vectores de las palabras presentes en cada ventana.
+
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 4, en la comprobación «Solo la fila consultada debería recibir gradiente».
 
 ### Anatomía del bucle de entrenamiento en PyTorch
 
@@ -250,9 +266,11 @@ for x_batch, y_batch in dataloader:
 
 * **Por qué no puedes olvidar `optimizer.zero_grad()`:** PyTorch **nunca sobrescribe** `.grad` al llamar a `backward()`, ni `optimizer.step()` lo limpia. En su lugar, cada `backward()` **suma** el nuevo gradiente al que ya había guardado (una característica útil cuando se acumulan gradientes a propósito para simular lotes grandes). Si olvidas `zero_grad()`, el programa no lanza ningún error, pero los gradientes de lotes antiguos se van sumando en silencio y el entrenamiento se distorsiona o diverge.
 
+> 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 4, en la puesta a cero de los gradientes y en la comprobación final, que verifica que dos `backward()` seguidos sin ponerlos a cero acumulan el doble.
+
 ---
 
 ## Cierre práctico y lecturas de respaldo
 
-1. **Verifica que dominas los cuatro bloques:** abre `Lab0_Nivelacion.ipynb` y completa las cuatro celdas hasta pasar todos los bloques `assert` sin errores.
+1. **Verifica que dominas los cuatro bloques:** abre `Lab0_Nivelacion.ipynb` y completa las celdas 1 a 4 (la celda 0 solo prepara el entorno) hasta pasar todos los bloques `assert` sin errores.
 2. **Lectura de respaldo opcional en castellano:** si quieres una exposición más extensa de modelos lineales, *softmax* y redes neuronales clásicas, consulta los **capítulos 5 (*Modelos lineales*) y 6 (*Redes neuronales*)** de los [apuntes de CC6205 de la Universidad de Chile](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf).
