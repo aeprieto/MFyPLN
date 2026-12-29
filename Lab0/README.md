@@ -93,6 +93,8 @@ $$
 
 Con $\mathbf{x} = (0{,}5;\ -1)$, $\mathbf{w} = (2;\ 1)$ y $b = 0{,}3$, la parte lineal vale $2 \cdot 0{,}5 + 1 \cdot (-1) + 0{,}3 = 0{,}3$. Con la activación más usada, la **ReLU**, $f(z) = \max(0, z)$, la neurona da $h = 0{,}3$; si la parte lineal hubiera salido negativa, daría $0$.
 
+> **¿Por qué antes usamos sigmoide ($\sigma$) y aquí ReLU?** No se contradicen: cumplen papeles distintos en sitios distintos de la red. La **ReLU** (o la **GELU** en los *Transformers*) se usa **por dentro** (en las capas ocultas) para introducir no linealidad sin apagar los gradientes; no pretende producir probabilidades. La **sigmoide** (para una salida binaria, como el filtro de *spam* o `Lab1_S1`) y el ***softmax*** (para varias clases, Bloque 0.2) se usan **al final**, cuando quieres interpretar la salida como probabilidad. *(La única excepción que verás es la LSTM del Tema 2, que usa sigmoides por dentro como «puertas» que deben valer entre 0 y 1.)*
+
 Una **capa** son muchas neuronas que reciben la misma entrada, cada una con sus pesos. Si apilamos sus vectores de pesos como filas de una matriz $W$, toda la capa se calcula con un único producto matricial: $\mathbf{h} = f(W\mathbf{x} + \mathbf{b})$. Por eso el Bloque 0.1 insiste tanto en las formas: **una capa de una red neuronal es un producto de matrices seguido de una activación**. En PyTorch, la parte lineal es `nn.Linear` y la activación, `F.relu`.
 
 ### Por qué hace falta la no linealidad: el perceptrón multicapa (MLP)
@@ -105,6 +107,28 @@ logits = capa_salida(h)      # (B, 128) -> (B, 2): un logit por clase
 ```
 
 La activación no es un detalle. **Sin ella, dos capas lineales seguidas equivalen a una sola**: $W_2(W_1\mathbf{x}) = (W_2W_1)\mathbf{x}$, que sigue siendo una matriz por $\mathbf{x}$. Un modelo lineal solo puede separar las clases con una **recta** (un hiperplano en general), y ninguna recta separa el interior de un círculo de su exterior. La ReLU «dobla» el espacio en cada neurona, y con suficientes neuronas el MLP puede aproximar fronteras tan curvas como haga falta. En la celda 7 del cuaderno comprobarás que, en el problema del círculo, el modelo lineal se queda en torno al 60 % de aciertos y el MLP se acerca al 80 %.
+
+#### ¿Cómo se llega a esas dos líneas? Un ejemplo con 4 neuronas ocultas
+
+Para ver qué está haciendo exactamente el código de arriba en el problema del círculo, imagina primero solo **4 neuronas ocultas** (en lugar de 128). Cada neurona de `capa_oculta(x)` plantea una pregunta lineal sencilla, y **`F.relu`** actúa como un **interruptor de alarma** (si el número es negativo se apaga a `0`; si es positivo se enciende):
+
+1. Neurona 1: `F.relu(x1 - 1)` → se enciende solo si el punto se sale **por la derecha** ($x_1 > 1$).
+2. Neurona 2: `F.relu(-x1 - 1)` → se enciende solo si se sale **por la izquierda** ($x_1 < -1$).
+3. Neurona 3: `F.relu(x2 - 1)` → se enciende solo si se sale **por arriba** ($x_2 > 1$).
+4. Neurona 4: `F.relu(-x2 - 1)` → se enciende solo si se sale **por abajo** ($x_2 < -1$).
+
+Mira qué ocurre al pasar dos puntos concretos por las dos líneas del MLP:
+
+* **Punto dentro del círculo**, $x = (0{,}3;\ 0{,}2)$:
+  1. `capa_oculta(x)` devuelve `[-0,7, -1,3, -0,8, -1,2]` (todas negativas).
+  2. `F.relu(...)` apaga los negativos → **`h = [0, 0, 0, 0]`** (ninguna alarma encendida).
+  3. `capa_salida(h)` combina esas 4 señales con su sesgo y devuelve dos *logits*, por ejemplo **`[+1,5, -1,5]`** → gana la clase `0` (**dentro**).
+* **Punto fuera del círculo**, $x = (1{,}5;\ 0{,}2)$:
+  1. `capa_oculta(x)` devuelve `[+0,5, -2,5, -0,8, -1,2]`.
+  2. `F.relu(...)` deja solo la positiva → **`h = [0,5, 0, 0, 0]`** (salta la alarma de «fuera por la derecha»).
+  3. `capa_salida(h)` detecta una alarma activa y sube el *logit* de la clase `1`, devolviendo por ejemplo **`[-1,0, +2,0]`** → gana la clase `1` (**fuera**).
+
+Con 4 neuronas ya encierras el círculo en un **cuadrado** (4 rectas), aunque se equivoca en las esquinas: un punto como $(0{,}9;\ 0{,}9)$ está fuera del círculo y no enciende ninguna alarma. Al subir de 4 a **128 neuronas** (`nn.Linear(2, 128)`), el optimizador puede colocar 128 pequeñas fronteras en todos los ángulos para rodear el círculo con suavidad: eso es `h = F.relu(capa_oculta(x))`, que transforma un lote de `B` puntos `(B, 2)` en 128 activaciones por punto `(B, 128)`. Después, `logits = capa_salida(h)` (`nn.Linear(128, 2)`) combina esas 128 pistas en **dos puntuaciones en bruto** `(B, 2)` (una por clase, sin sigmoide ni *softmax* porque `F.cross_entropy` los espera crudos). *(De ahí salen los **642 pesos** mencionados arriba: `2 × 128 + 128 = 384` en `capa_oculta` y `128 × 2 + 2 = 258` en `capa_salida`.)*
 
 Verás este mismo bloque «lineal, ReLU (o GELU), lineal» dentro de cada capa del *Transformer* (la *feed-forward network* de `Lab3_S2`), y verás capas lineales que se adaptan en `Lab5_S1` (LoRA).
 
