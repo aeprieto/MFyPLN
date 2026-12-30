@@ -40,8 +40,10 @@ decláralo.
 
 Al final de la mini-memoria (Entrega 1) y del informe técnico (Entrega 2), indica **qué herramienta**
 usaste, **para qué** (entender un concepto, depurar, redactar un borrador…), **en qué partes** y
-**cómo comprobaste** lo que te devolvió. En la Entrega 2, indica además qué implementaste por tu
-cuenta en la atención, el mini-GPT y LoRA.
+**por qué crees que lo que te devolvió es correcto**: cómo lo comprobaste (una prueba, una comprobación
+del cuaderno, la teoría de las sesiones o una fuente) y qué corregiste si no lo era. Indica además qué
+implementaste por tu cuenta en los componentes de implementación propia: el *skip-gram* de `Lab1_S1` en
+la Entrega 1; la atención, el mini-GPT y LoRA en la Entrega 2.
 
 ### 5 · ¿Y en la memoria y el informe?
 

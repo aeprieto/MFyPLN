@@ -79,7 +79,8 @@ repetir la teoría de las presentaciones.
 ### Declaración de uso de IA
 
 Incluye qué implementaste por tu cuenta en el *skip-gram* con *negative sampling* de `Lab1_S1`
-(componente de implementación propia).
+(componente de implementación propia) y, para cada uso de IA, por qué crees que lo que te devolvió es
+correcto y cómo lo comprobaste (pregunta 4 del [FAQ](FAQ.md)).
 
 ---
 
@@ -155,7 +156,8 @@ dominio B); la comparativa con Qwen va en el informe.
 ### Declaración de uso de IA
 
 Incluye qué implementaste por tu cuenta en la atención, el mini-GPT y LoRA (componentes de
-implementación propia).
+implementación propia) y, para cada uso de IA, por qué crees que lo que te devolvió es correcto y cómo
+lo comprobaste (pregunta 4 del [FAQ](FAQ.md)).
 
 ---
 

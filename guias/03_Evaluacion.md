@@ -121,3 +121,7 @@ Se admite el uso de herramientas de IA generativa como apoyo, **declarando su us
 salvo en los componentes de **implementación propia**: el *skip-gram* con *negative sampling*
 (`Lab1_S1`), la atención y el bloque Transformer (`Lab3_S1` y `Lab3_S2`), el `MiniGPT` (`Lab4`) y
 `LoRALinear` con `inyectar_lora` (`Lab5_S1`). La prueba oral verifica la autoría del trabajo presentado.
+
+En la declaración no basta con decir que usaste IA: explica **por qué crees que lo que te devolvió es
+correcto** y cómo lo comprobaste (una prueba, una comprobación del cuaderno, la teoría o una fuente).
+Cómo hacerla: pregunta 4 del [FAQ](FAQ.md).
