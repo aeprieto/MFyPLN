@@ -99,25 +99,29 @@ repetir la teoría de las presentaciones.
    impone la máscara y qué aprende el modelo (Jain y Wallace, 2019).
 5. **Ablaciones.** La posicional (resuelta) y **la tuya** (cabezas, profundidad o contexto): hipótesis
    escrita **antes** de ejecutar, media ± desviación con 3 semillas, parámetros, tiempo e interpretación.
+6. **Posición.** Diferencia entre los *embeddings* posicionales absolutos de tu MiniGPT (una tabla
+   aprendida de `ctx` filas que se suma a los *tokens*) y RoPE (rotar $Q$ y $K$ según la posición, GG6).
+   ¿Por qué con los primeros el modelo no puede procesar secuencias más largas que `ctx`, y qué cambia
+   con RoPE?
 
 ### Bloque adaptación (Tema 4 · `Lab5_S1`, `Lab5_S2`, `Lab5_S3`)
 
-6. **Objetivos autosupervisados** (`Lab5_S1`, sección 1b): qué información usa cada objetivo, por qué
+7. **Objetivos autosupervisados** (`Lab5_S1`, sección 1b): qué información usa cada objetivo, por qué
    solo el causal genera texto y qué arquitectura encaja con cada uno.
-7. **Coste de preentrenar** (sección 2b): ¿es Qwen2.5-1.5B Chinchilla-óptimo y por qué se elige así?;
+8. **Coste de preentrenar** (sección 2b): ¿es Qwen2.5-1.5B Chinchilla-óptimo y por qué se elige así?;
    por qué la regla de 20 tokens por parámetro no aplica a tu corpus; qué implica para preentrenar o
    adaptar.
-8. **LoRA desde cero.** Las tres decisiones de diseño (B = 0 y A aleatoria, escala α/r, `forward`
+9. **LoRA desde cero.** Las tres decisiones de diseño (B = 0 y A aleatoria, escala α/r, `forward`
    frente a `fusionar`) y la **tabla del barrido de r** con sus tres preguntas (crecimiento de
    parámetros, saturación en B, olvido en A y qué r elegirías).
-9. **Comparativa con tres semillas** (`Lab5_S2`, `comparativa_adaptacion.png`, `frontera_rehearsal.png`):
+10. **Comparativa con tres semillas** (`Lab5_S2`, `comparativa_adaptacion.png`, `frontera_rehearsal.png`):
    las preguntas 1–5 de la sección 8 (diferencias frente a la desviación entre semillas, por qué el
    *1-shot* no funciona en MiniGPT, por qué LoRA olvida aunque la base esté intacta, qué proporción de
    *rehearsal* elegirías, coste y justicia de la comparación, y la hipótesis de rango bajo si hiciste
    8c) y el **aviso L5-6** si apareció.
-10. **Tabla de decisión** (obligatoria, `Lab5_S2`): *zero-shot*, *few-shot*, RAG, LoRA/QLoRA, *full
+11. **Tabla de decisión** (obligatoria, `Lab5_S2`): *zero-shot*, *few-shot*, RAG, LoRA/QLoRA, *full
     fine-tuning* y *data rehearsal*, con un caso de uso por fila.
-11. **Modelo real** (`Lab5_S3`): las preguntas 1–6 de su sección 5 (significación con intervalos y
+12. **Modelo real** (`Lab5_S3`): las preguntas 1–6 de su sección 5 (significación con intervalos y
     McNemar, errores en la matriz de confusión, qué ahorra QLoRA, por qué el adaptador compensa la
     cuantización, NF4, cuándo desplegar en local frente a una API), la **retención**, la pérdida
     **DPO** y tu recorrido por el **árbol de decisión de GG8**. Indica si lo ejecutaste en Colab
@@ -125,10 +129,10 @@ repetir la teoría de las presentaciones.
 
 ### Bloque auditoría y regulación (Tema 5 · `Lab6`)
 
-12. **Matriz de evaluación multidimensional** (sección 5.2): la de MiniGPT, la comparativa con tres
+13. **Matriz de evaluación multidimensional** (sección 5.2): la de MiniGPT, la comparativa con tres
     semillas de `Lab5_S2` y, **claramente separada como otro modelo**, la de Qwen2.5-1.5B (exactitud con
     IC, JSON estricto, retención y coste). Incluye `calibracion_lab6.png`.
-13. **Análisis crítico argumentado** (sección 5.4, **~1 página**, con tus cifras):
+14. **Análisis crítico argumentado** (sección 5.4, **~1 página**, con tus cifras):
     - **Capacidades frente a límites:** ¿en qué punto una métrica alta te habría engañado
       (contaminación, confianza fuera de dominio, ECE)?
     - **Sesgo y contexto de despliegue:** un contexto aceptable con supervisión humana y otro con
