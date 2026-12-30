@@ -248,7 +248,7 @@ debías (ver la tabla de problemas).
 1. En colab.research.google.com: *Archivo → Abrir cuaderno → GitHub*, autoriza el acceso a tus
    repositorios privados y abre `Lab5/Lab5_S3_modelo_real_qlora_esqueleto.ipynb` de tu repositorio.
 2. *Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU* (la T4 gratuita sirve; tarda
-   unos 45–60 minutos en total).
+   unos 35 minutos en total).
 3. Descomenta la línea `!pip install …` de la primera celda de código y ejecuta el cuaderno. Si `pip`
    avisa de un conflicto con `cudf` o `pyarrow`, ignóralo: es un paquete de Colab que no se usa.
 4. **Al terminar, descarga los resultados antes de cerrar la sesión** (Colab borra los archivos al
