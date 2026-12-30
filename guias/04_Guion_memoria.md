@@ -78,6 +78,9 @@ repetir la teoría de las presentaciones.
 
 ### Declaración de uso de IA
 
+Incluye qué implementaste por tu cuenta en el *skip-gram* con *negative sampling* de `Lab1_S1`
+(componente de implementación propia).
+
 ---
 
 ## Entrega 2 · Informe técnico (Temas 3, 4 y 5)
