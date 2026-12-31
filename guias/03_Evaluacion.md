@@ -83,6 +83,9 @@ En tu repositorio, con la etiqueta **`entrega-2`** (la lista detallada está al 
 5. **Declaración de uso de IA**, indicando qué implementaste por tu cuenta en la atención, el
    mini-GPT y LoRA.
 
+`Lab4` incluye resueltas las clases de atención multi-cabeza y bloque de `Lab3_S2` como implementación
+de referencia; en `Lab3_S2` se evalúa la tuya, y en la prueba oral tendrás que explicarla.
+
 ---
 
 ## Prueba oral (35 %)

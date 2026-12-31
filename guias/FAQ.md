@@ -26,6 +26,10 @@ Los retos de código marcados con `TU CÓDIGO AQUÍ` en los núcleos del curso:
 - `Lab4`: el ensamblado y entrenamiento del `MiniGPT`.
 - `Lab5_S1`: `LoRALinear` e `inyectar_lora`.
 
+`Lab4` trae resueltas la atención multi-cabeza y el bloque de `Lab3_S2` como **implementación de
+referencia**, para que nadie se quede bloqueado. Eso no cambia nada en `Lab3_S2`: allí se evalúa tu
+implementación, y copiar la de `Lab4` cuenta igual que copiarla de cualquier otro sitio.
+
 En esos componentes puedes usar la IA para **entender** (pedir explicaciones, ejemplos o que te aclare
 un error), pero no para que escriba o complete el código. La prueba oral sirve precisamente para
 verificar la autoría: tendrás que explicar y razonar cualquier línea.
