@@ -7,14 +7,14 @@
 
 Este módulo reúne **únicamente** las herramientas matemáticas y las convenciones de PyTorch que vas a usar de forma continua desde el primer laboratorio (`Lab1_S1`). No es un curso de álgebra lineal ni de aprendizaje profundo: todo lo que no aparece aquí (determinantes, matrices inversas, formas canónicas o demostraciones formales de teoría de la información) se ha dejado fuera a propósito.
 
-**Si nunca has estudiado redes neuronales** (es habitual si tu grado se orientó a la ingeniería del software), empieza por el **Bloque 0.0**, que explica qué es una red neuronal, cómo se entrena y cómo se evalúa, con una ruta de vídeos y lecturas para ampliar. Los bloques 0.1 a 0.5 dan por sabido ese bloque.
+**Si nunca has estudiado redes neuronales** (es habitual si tu grado se orientó a la ingeniería del software), empieza por el **Bloque 0.0**, que explica qué es una red neuronal, cómo se entrena y cómo se evalúa, con una ruta de vídeos y lecturas para ampliar. Los bloques 0.1 a 0.5 dan por sabido lo que se explica en él.
 
-Si has hecho el **cuestionario de autodiagnóstico del Tema 0** del campus virtual (una pregunta inicial sin nota y 14 preguntas, unos 25 minutos) antes de abrir este texto, ve directamente a los bloques correspondientes a las preguntas que hayas fallado o dejado en duda:
+Si has hecho el **cuestionario de autodiagnóstico del Tema 0** del campus virtual (una pregunta inicial sin nota y 14 preguntas, unos 25 minutos) antes de abrir este texto, ve directamente a los bloques correspondientes a las preguntas que hayas fallado o en las que hayas dudado:
 
 | Bloque de este documento | Preguntas del autodiagnóstico | Celda en `Lab0_Nivelacion.ipynb` |
 | :--- | :--- | :--- |
 | **0.0** Qué es una red neuronal y cómo aprende | Preguntas 13 y 14 (y la pregunta inicial) | Celda 7 (al final del cuaderno) |
-| **0.1** Matrices, vectores, depuración de formas y difusión | Preguntas 1, 2, 3 y 11 | Celdas 1, 2 (coseno) y 5 (difusión) |
+| **0.1** Matrices, vectores, comprobación de formas y difusión | Preguntas 1, 2, 3 y 11 | Celdas 1, 2 (coseno) y 5 (difusión) |
 | **0.2** De *logits* a probabilidades: *softmax* estable | Preguntas 4 y 5 | Celda 2 |
 | **0.3** Medir el error: entropía cruzada en PyTorch | Preguntas 6 y 7 | Celda 3 |
 | **0.4** Gradiente, regla de la cadena y *backpropagation* | Preguntas 8, 9 y 10 | Celda 4 |
@@ -37,7 +37,7 @@ Supón que queremos un programa que, dadas las dos coordenadas $(x_1, x_2)$ de u
 | Pieza | Qué es | En el ejemplo del círculo | En un modelo de lenguaje (desde `Lab4`) |
 | :--- | :--- | :--- | :--- |
 | **Datos** | Pares (entrada, respuesta correcta) | 60 puntos con su clase | Textos: cada token es la respuesta correcta para los anteriores |
-| **Modelo** | Una función con **parámetros** ajustables (pesos) | Un MLP con 642 pesos | Un *Transformer*: cientos de miles de pesos en el MiniGPT del Lab4 y unos 1.500 millones en el Qwen del Lab5_S3 |
+| **Modelo** | Una función con **parámetros** ajustables (pesos) | Un MLP con 642 parámetros | Un *Transformer*: cientos de miles de parámetros en el MiniGPT del Lab4 y unos 1.500 millones en el Qwen del Lab5_S3 |
 | **Pérdida** | Un número que mide lo mal que lo hace el modelo | Entropía cruzada de las 2 clases | Entropía cruzada sobre todo el vocabulario |
 | **Optimización** | Un procedimiento que cambia los pesos para que la pérdida baje | Descenso por gradiente (`Adam`) | El mismo |
 
@@ -47,7 +47,7 @@ Supón que queremos un programa que, dadas las dos coordenadas $(x_1, x_2)$ de u
 
 Para ver las cuatro piezas en movimiento con números pequeños, imagina que quieres construir un **filtro de *spam*** (clase `1` = *spam*, clase `0` = correo normal) fijándote solo en **dos pistas numéricas** de cada correo:
 
-* $x_1$: cuántas palabras tipo «gratis / oferta» contiene.
+* $x_1$: cuántas palabras como «gratis» u «oferta» contiene.
 * $x_2$: cuántos enlaces sospechosos trae.
 
 En programación tradicional escribirías tú la regla (`1 if x1 >= 2 or x2 >= 1 else 0`). En aprendizaje automático montas las cuatro piezas y dejas que la regla salga de los ejemplos:
@@ -75,7 +75,7 @@ En programación tradicional escribirías tú la regla (`1 if x1 >= 2 or x2 >= 1
    * Por ejemplo, tras un paso las ruedas pasan a: $w_1 = 0{,}25$, $w_2 = -0{,}10$, $b = 0{,}05$.
    * Si volvemos a evaluar el mismo Correo B:
      $$z = 0{,}25 \cdot 3 + (-0{,}10) \cdot 2 + 0{,}05 = +0{,}60 \quad \Rightarrow \quad p = \sigma(0{,}60) \approx 0{,}65 \quad \Rightarrow \quad L = -\ln(0{,}65) \approx 0{,}44$$
-   * **La pérdida ha bajado de `0,73` a `0,44`.** Repitiendo este ciclo cientos de veces sobre muchos correos, $w_1$ y $w_2$ acaban quedando positivos y grandes: el modelo ha «aprendido» la regla sin que nadie la programara.
+   * **La pérdida ha bajado de `0,73` a `0,44`.** Repitiendo este ciclo cientos de veces sobre muchos correos, $w_1$ y $w_2$ acaban siendo positivos y grandes: el modelo ha «aprendido» la regla sin que nadie la programara.
 
 **Dónde volverás a ver exactamente estas cuatro piezas en la asignatura:**
 
@@ -93,7 +93,7 @@ $$
 
 Con $\mathbf{x} = (0{,}5;\ -1)$, $\mathbf{w} = (2;\ 1)$ y $b = 0{,}3$, la parte lineal vale $2 \cdot 0{,}5 + 1 \cdot (-1) + 0{,}3 = 0{,}3$. Con la activación más usada, la **ReLU**, $f(z) = \max(0, z)$, la neurona da $h = 0{,}3$; si la parte lineal hubiera salido negativa, daría $0$.
 
-> **¿Por qué antes usamos sigmoide ($\sigma$) y aquí ReLU?** No se contradicen: cumplen papeles distintos en sitios distintos de la red. La **ReLU** (o la **GELU** en los *Transformers*) se usa **por dentro** (en las capas ocultas) para introducir no linealidad sin apagar los gradientes; no pretende producir probabilidades. La **sigmoide** (para una salida binaria, como el filtro de *spam* o `Lab1_S1`) y el ***softmax*** (para varias clases, Bloque 0.2) se usan **al final**, cuando quieres interpretar la salida como probabilidad. *(La única excepción que verás es la LSTM del Tema 2, que usa sigmoides por dentro como «puertas» que deben valer entre 0 y 1.)*
+> **¿Por qué antes usamos sigmoide ($\sigma$) y aquí ReLU?** No se contradicen: cumplen funciones distintas en partes distintas de la red. La **ReLU** (o la **GELU** en los *Transformers*) se usa **por dentro** (en las capas ocultas) para introducir no linealidad sin apagar los gradientes; no pretende producir probabilidades. La **sigmoide** (para una salida binaria, como el filtro de *spam* o `Lab1_S1`) y el ***softmax*** (para varias clases, Bloque 0.2) se usan **al final**, cuando quieres interpretar la salida como probabilidad. *(La única excepción que verás es la LSTM del Tema 2, que usa sigmoides por dentro como «puertas» que deben valer entre 0 y 1.)*
 
 Una **capa** son muchas neuronas que reciben la misma entrada, cada una con sus pesos. Si apilamos sus vectores de pesos como filas de una matriz $W$, toda la capa se calcula con un único producto matricial: $\mathbf{h} = f(W\mathbf{x} + \mathbf{b})$. Por eso el Bloque 0.1 insiste tanto en las formas: **una capa de una red neuronal es un producto de matrices seguido de una activación**. En PyTorch, la parte lineal es `nn.Linear` y la activación, `F.relu`.
 
@@ -127,7 +127,7 @@ Mira qué ocurre al pasar dos puntos concretos por las dos líneas del MLP:
 * **Punto dentro del círculo**, $x = (0{,}3;\ 0{,}2)$:
   1. `capa_oculta(x)` devuelve `[-0,7, -1,3, -0,8, -1,2]` (todas negativas).
   2. `F.relu(...)` apaga los negativos → **`h = [0, 0, 0, 0]`** (ninguna alarma encendida).
-  3. `capa_salida(h)` calcula $\mathbf{w} \cdot \mathbf{h} + b$ en sus dos neuronas. Como `h` es todo ceros, todas las multiplicaciones se anulan y solo sobrevive el sesgo (la «opinión por defecto»):
+  3. `capa_salida(h)` calcula $\mathbf{w} \cdot \mathbf{h} + b$ en sus dos neuronas. Como `h` solo contiene ceros, todas las multiplicaciones se anulan y solo queda el sesgo (la «opinión por defecto»):
      * *Logit* de clase `0` (dentro): $(-5 \cdot 0) + (-5 \cdot 0) + (-5 \cdot 0) + (-5 \cdot 0) + 1{,}5 = \mathbf{+1{,}5}$
      * *Logit* de clase `1` (fuera): $(+7 \cdot 0) + (+7 \cdot 0) + (+7 \cdot 0) + (+7 \cdot 0) - 1{,}5 = \mathbf{-1{,}5}$
 
@@ -145,7 +145,7 @@ Mira qué ocurre al pasar dos puntos concretos por las dos líneas del MLP:
 
 A partir de esos dos *logits* en crudo, para **predecir** basta quedarse con el mayor (`argmax`); para **entrenar**, se pasan directamente a `F.cross_entropy(logits, y)`, que internamente aplica *softmax* —aquí esa diferencia de 3 puntos equivale aproximadamente a un 95 % para la clase ganadora frente a un 5 % para la otra— y mide el error. Usamos dos salidas en lugar de una porque es el mismo patrón general de clasificación multiclase que emplearás en el resto de la asignatura (ya haya 2 clases, 10 o todo un vocabulario en un LLM: un *logit* por clase). Y, por supuesto, nadie escribe `-5`, `+7`, `+1,5` ni `-1,5` a mano: en la celda 7 las dos capas empiezan con pesos aleatorios y el optimizador aprende a la vez dónde colocar las alarmas (`capa_oculta`) y cuánto caso hacerles (`capa_salida`).
 
-Con 4 neuronas ya encierras el círculo en un **cuadrado** (4 rectas), aunque se equivoca en las esquinas: un punto como $(0{,}9;\ 0{,}9)$ está fuera del círculo y no enciende ninguna alarma. Al subir de 4 a **128 neuronas** (`nn.Linear(2, 128)`), el optimizador puede colocar 128 pequeñas fronteras en todos los ángulos para rodear el círculo con suavidad: eso es `h = F.relu(capa_oculta(x))`, que transforma un lote de `B` puntos `(B, 2)` en 128 activaciones por punto `(B, 128)`. Después, `logits = capa_salida(h)` (`nn.Linear(128, 2)`) combina esas 128 pistas en **dos puntuaciones en bruto** `(B, 2)` (una por clase, sin sigmoide ni *softmax* porque `F.cross_entropy` los espera crudos). *(De ahí salen los **642 pesos** mencionados arriba: `2 × 128 + 128 = 384` en `capa_oculta` y `128 × 2 + 2 = 258` en `capa_salida`.)*
+Con 4 neuronas ya encierras el círculo en un **cuadrado** (4 rectas), aunque el modelo se equivoca con algunos puntos de las esquinas: un punto como $(0{,}9;\ 0{,}9)$ está fuera del círculo y no enciende ninguna alarma. Al subir de 4 a **128 neuronas** (`nn.Linear(2, 128)`), el optimizador puede colocar 128 pequeñas fronteras en todos los ángulos para rodear el círculo con suavidad: eso es `h = F.relu(capa_oculta(x))`, que transforma un lote de `B` puntos `(B, 2)` en 128 activaciones por punto `(B, 128)`. Después, `logits = capa_salida(h)` (`nn.Linear(128, 2)`) combina esas 128 pistas en **dos puntuaciones en bruto** `(B, 2)` (una por clase, sin sigmoide ni *softmax* porque `F.cross_entropy` los espera crudos). *(De ahí salen los **642 pesos** mencionados arriba: `2 × 128 + 128 = 384` en `capa_oculta` y `128 × 2 + 2 = 258` en `capa_salida`.)*
 
 Verás este mismo bloque «lineal, ReLU (o GELU), lineal» dentro de cada capa del *Transformer* (la *feed-forward network* de `Lab3_S2`), y verás capas lineales que se adaptan en `Lab5_S1` (LoRA).
 
@@ -159,8 +159,8 @@ Calcular la pérdida con **todos** los datos a la vez para dar un solo paso ser�
 
 **Siguiendo con nuestro MLP de 4 neuronas ocultas en el círculo** *(2 coordenadas de entrada y 4 neuronas ocultas = `2 × 4 + 4 = 12` pesos en `capa_oculta` y `4 × 2 + 2 = 10` en `capa_salida`: **22 pesos** en total)*:
 
-* Imagina que tienes **60 puntos etiquetados** $(x_1, x_2, y)$ y eliges minilotes de $B = 16$. Al empezar la época, los 60 puntos se barajan y se parten en 4 bloques de `16, 16, 16 y 12` puntos.
-* En el **primer paso**, entran los 16 primeros puntos juntos como una matriz `x` de forma `(16, 2)`. Pasan por las 4 alarmas (`h`, forma `(16, 4)`) y por la capa de salida (`logits`, forma `(16, 2)`), `F.cross_entropy` calcula la pérdida media de esos 16 puntos, `backward()` calcula hacia dónde girar cada uno de los **22 pesos** y `step()` los mueve un poquito.
+* Imagina que tienes **60 puntos etiquetados** $(x_1, x_2, y)$ y eliges minilotes de $B = 16$. Al empezar la época, los 60 puntos se barajan y se dividen en 4 bloques de `16, 16, 16 y 12` puntos.
+* En el **primer paso**, entran los 16 primeros puntos juntos como una matriz `x` de forma `(16, 2)`. Pasan por las 4 alarmas (`h`, forma `(16, 4)`) y por la capa de salida (`logits`, forma `(16, 2)`), `F.cross_entropy` calcula la pérdida media de esos 16 puntos, `backward()` calcula hacia dónde girar cada uno de los **22 parámetros** (sus gradientes) y `step()` los mueve un poquito.
 * Al terminar los 4 minilotes se completa **1 época** (los 60 puntos se han visto una vez y los 22 pesos se han actualizado 4 veces). Si entrenas durante 50 épocas, el optimizador hará $50 \times 4 = 200$ ajustes.
 * Observa la frontera entre lo que aprende el modelo y lo que decides tú: los **22 pesos** (dónde se colocan las 4 rectas de alarma y los pesos `-5/+7` y sesgos `+1,5/-1,5` de la salida) son **parámetros** que ajusta el optimizador; el número de neuronas ocultas (`4` frente a `128`), `B = 16`, `lr = 0,01` y las `50` épocas son **hiperparámetros** que eliges tú.
 
@@ -184,18 +184,18 @@ Durante el entrenamiento se mide la pérdida en validación con el modelo en mod
 
 ### Sobreajuste y generalización
 
-Un modelo con muchos parámetros y pocos datos puede **memorizar** el conjunto de entrenamiento, ruido incluido, en lugar de aprender la regla general. Es el **sobreajuste** (*overfitting*), y se reconoce siempre por la misma firma en las curvas de pérdida:
+Un modelo con muchos parámetros y pocos datos puede **memorizar** el conjunto de entrenamiento, ruido incluido, en lugar de aprender la regla general. Es el **sobreajuste** (*overfitting*), y suele reconocerse por este patrón en las curvas de entrenamiento y validación:
 
 * la pérdida de **entrenamiento** sigue bajando, época tras época;
 * la pérdida de **validación** baja al principio, llega a un mínimo y **empieza a subir**;
 * la exactitud en entrenamiento acaba muy por encima de la exactitud en validación.
 
-En la celda 7 lo verás en directo: con solo 60 ejemplos, el MLP alcanza su mínimo de pérdida de validación en las primeras épocas (hacia la 16); a partir de ahí la pérdida de validación llega a más que duplicarse, y al final el modelo acierta más del 90 % de los ejemplos de entrenamiento y solo en torno al 70 % de los de validación. La **generalización** es lo contrario: rendir en datos nuevos tan bien como en los de entrenamiento.
+En la celda 7 lo verás en directo: con solo 60 ejemplos, el MLP alcanza su mínimo de pérdida de validación en las primeras épocas (hacia la 16); a partir de ahí la pérdida de validación llega a más que duplicarse, y al final el modelo acierta más del 90 % de los ejemplos de entrenamiento y solo en torno al 70 % de los de validación. La **generalización** es lo contrario: la capacidad de obtener buenos resultados con datos que el modelo no ha visto durante el entrenamiento.
 
-**Por qué pasa esto en el ejemplo del círculo (4 neuronas ocultas frente a 128):** imagina que en los 60 puntos de entrenamiento hay **ruido** en las etiquetas (como ocurre en datos reales y en la celda 7): algún punto en $(0{,}95;\ 0{,}10)$ que geométricamente está dentro viene etiquetado como `1` («fuera»), otro en $(1{,}05;\ 0{,}05)$ viene como `0` («dentro») o, como en la celda 7, un 15 % de puntos cualquiera del plano llegan con la etiqueta cambiada.
+**Por qué pasa esto en el ejemplo del círculo (4 neuronas ocultas frente a 128):** imagina que en los 60 puntos de entrenamiento hay **ruido** en las etiquetas (como ocurre en datos reales y en la celda 7): algún punto en $(0{,}95;\ 0{,}10)$ que geométricamente está dentro viene etiquetado como `1` («fuera»), otro en $(1{,}05;\ 0{,}05)$ viene como `0` («dentro») o, como en la celda 7, un 15 % de los puntos, elegidos al azar, llega con la etiqueta cambiada.
 
-* Con **4 neuronas ocultas** (22 pesos), el modelo solo puede poner 4 rectas: no tiene libertad para retorcer la frontera alrededor de esos casos sueltos. Su problema no suele ser memorizar el ruido, sino quedarse demasiado simple en las esquinas (*infraajuste* o *underfitting*).
-* Con **128 neuronas ocultas** (642 pesos) entrenando muchas épocas sobre solo 60 puntos, tiene tantas alarmas disponibles que puede dedicar varias a dibujar «bolsillos» artificiales alrededor de cada punto ruidoso de entrenamiento. Así supera el 90 % de aciertos en entrenamiento (¡se ha aprendido hasta el ruido!), pero cuando llega un punto nuevo de validación cerca de uno de esos bolsillos, lo clasifica mal y la pérdida de validación se dispara.
+* Con **4 neuronas ocultas** (22 parámetros), el modelo solo puede poner 4 rectas: no tiene libertad para retorcer la frontera alrededor de esos casos sueltos. Su problema no suele ser memorizar el ruido, sino quedarse demasiado simple en las esquinas (*infraajuste* o *underfitting*).
+* Con **128 neuronas ocultas** (642 parámetros) entrenando muchas épocas sobre solo 60 puntos, tiene tantas alarmas disponibles que puede dedicar varias a dibujar «bolsillos» artificiales alrededor de cada punto ruidoso de entrenamiento. Así supera el 90 % de aciertos en entrenamiento (¡se ha aprendido hasta el ruido!), pero cuando llega un punto nuevo de validación cerca de uno de esos bolsillos, lo clasifica mal y la pérdida de validación se dispara.
 
 Las defensas habituales son estas (en `Lab4` usarás *dropout* y *weight decay*, y en `Lab5_S1`, LoRA):
 
@@ -204,16 +204,16 @@ Las defensas habituales son estas (en `Lab4` usarás *dropout* y *weight decay*,
 * **regularización**: técnicas que dificultan memorizar, como el *dropout* (apagar al azar una parte de las neuronas ocultas solo al entrenar para que ninguna se especialice en un único punto ruidoso; por eso existen `modelo.train()` y `modelo.eval()`) o el *weight decay* (penalizar pesos grandes);
 * **menos parámetros entrenables** (por ejemplo, reducir neuronas ocultas en este problema, o adaptar solo unas pocas matrices de bajo rango con LoRA en `Lab5_S1`).
 
-En los laboratorios también usarás el sobreajuste a propósito como **prueba de humo**: si un modelo no es capaz de sobreajustar un único minilote (bajar su pérdida casi a cero), hay un error en el código.
+En los laboratorios también usarás el sobreajuste a propósito como **prueba de humo**: si un modelo no es capaz de sobreajustar un único minilote (bajar su pérdida casi a cero), lo más probable es que haya un error en el código.
 
 ### Medir: exactitud, precisión, exhaustividad y F1
 
-La pérdida sirve para optimizar, pero para informar se usan **métricas** que se interpretan directamente. En clasificación:
+La pérdida sirve para optimizar, pero para evaluar el modelo y comunicar sus resultados se usan **métricas** que se interpretan directamente. En clasificación:
 
 * **Exactitud** (*accuracy*): fracción de ejemplos bien clasificados. Es engañosa con clases desequilibradas: si el 95 % de los correos no son *spam*, un modelo que diga siempre «no es *spam*» tiene un 95 % de exactitud y no sirve para nada.
 * Para una clase concreta (la «positiva»), con VP = verdaderos positivos, FP = falsos positivos y FN = falsos negativos:
-  * **Precisión** = VP / (VP + FP): de lo que el modelo marcó como positivo, cuánto lo era.
-  * **Exhaustividad** (*recall*, sensibilidad) = VP / (VP + FN): de lo que era positivo, cuánto encontró el modelo.
+  * **Precisión** = VP / (VP + FP): de los ejemplos que el modelo marcó como positivos, qué proporción lo era realmente.
+  * **Exhaustividad** (*recall*, sensibilidad) = VP / (VP + FN): de los ejemplos realmente positivos, qué proporción detectó el modelo.
   * **F1** = $2 \cdot \dfrac{\text{precisión} \cdot \text{exhaustividad}}{\text{precisión} + \text{exhaustividad}}$, la media armónica de ambas.
 
 **Siguiendo con nuestro MLP de 4 neuronas ocultas sobre los 20 puntos de prueba del círculo:** supón que la clase «positiva» que queremos detectar es **«fuera del círculo» (clase `1`)** —como si vigiláramos un perímetro de seguridad— y que en el conjunto de prueba hay **10 puntos realmente fuera** y **10 realmente dentro** (sin ruido en las etiquetas de prueba). Al evaluar el modelo exacto de las 4 alarmas en $\pm 1$:
@@ -225,7 +225,7 @@ Con esas cuatro cuentas salen todas las métricas:
 
 * **Exactitud:** $(7 + 10) / 20 = 17 / 20 = \mathbf{0{,}85}$ (acierta el 85 % de los puntos).
 * **Precisión:** $7 / (7 + 0) = 7 / 7 = \mathbf{1{,}00}$ (cuando salta la alarma y dice «fuera», acierta siempre: 100 %).
-* **Exhaustividad:** $7 / (7 + 3) = 7 / 10 = \mathbf{0{,}70}$ (solo caza el 70 % de los puntos que estaban fuera: aquí es donde se ven los 3 que se escapan).
+* **Exhaustividad:** $7 / (7 + 3) = 7 / 10 = \mathbf{0{,}70}$ (solo detecta el 70 % de los puntos que estaban fuera: aquí es donde se ven los 3 que se escapan).
 * **F1:** $2 \cdot \dfrac{1{,}00 \cdot 0{,}70}{1{,}00 + 0{,}70} = \dfrac{1{,}40}{1{,}70} \approx \mathbf{0{,}82}$.
 
 *(Fíjate en lo útil que es separar precisión y exhaustividad: el modelo no da ni una sola falsa alarma —precisión `1,00`—, pero deja escapar 3 de cada 10 puntos que están fuera —exhaustividad `0,70`—. Un solo número como «85 % de exactitud» oculta esa asimetría.)*
@@ -238,7 +238,7 @@ Con varias clases se calcula la F1 de cada una y se promedia (**F1 macro**); en 
 
 Este bloque es un resumen. Si los conceptos son nuevos para ti, lee o mira **primero** una explicación más pausada y vuelve después:
 
-1. **Vídeos de 3Blue1Brown sobre redes neuronales**, capítulos 1 a 4 (en inglés, con subtítulos en castellano; alrededor de una hora en total): qué es una red neuronal, cómo aprende con descenso por gradiente y qué hace *backpropagation*, con animaciones muy claras. [3blue1brown.com/topics/neural-networks](https://www.3blue1brown.com/topics/neural-networks)
+1. **Vídeos de 3Blue1Brown sobre redes neuronales**, capítulos 1 a 4 (en inglés, con subtítulos en castellano; alrededor de una hora en total): qué es una red neuronal, cómo aprende con descenso por gradiente y qué hace *backpropagation*, con animaciones muy claras. [3blue1brown.com/topics/neural-networks](https://www.3blue1brown.com/topics/neural-networks) o [En youtube con "doblaje al castellano](https://youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&si=eb-IPKSYlGBS1p4e) 
 2. **Curso intensivo de aprendizaje automático de Google** (*Machine Learning Crash Course*), módulos de regresión lineal, regresión logística, clasificación (incluye exactitud, precisión y exhaustividad), datos (conjuntos de entrenamiento, validación y prueba; sobreajuste) y redes neuronales. Interfaz disponible en español. [developers.google.com/machine-learning/crash-course](https://developers.google.com/machine-learning/crash-course?hl=es)
 3. **Apuntes de CC6205 de la Universidad de Chile**, en castellano, capítulos 5 (*Modelos lineales*) y 6 (*Redes neuronales*), si prefieres una exposición escrita con más detalle matemático. [Apuntes en PDF](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf)
 
@@ -246,9 +246,9 @@ Con los vídeos de 3Blue1Brown y este bloque tienes suficiente para seguir; los 
 
 ---
 
-## Bloque 0.1: matrices, vectores y depuración de formas
+## Bloque 0.1: matrices, vectores y comprobación de formas
 
-En PLN casi todos los fallos iniciales al programar no vienen de la teoría, sino de perder la pista a qué representa cada eje de un tensor. Acostúmbrate desde hoy a escribir en comentario la forma (`shape`) de cada tensor que crees.
+En PLN casi todos los fallos iniciales al programar no vienen de la teoría, sino de perder la pista de qué representa cada eje de un tensor. Acostúmbrate desde hoy a escribir en un comentario la forma (`shape`) de cada tensor que crees.
 
 ### Compatibilidad de dimensiones, lotes y transpuesta
 
@@ -299,7 +299,7 @@ $$\cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}
     * El producto escalar se multiplica por 3: $\mathbf{u} \cdot \mathbf{v}' = 3 \cdot 12 + 4 \cdot 9 = 72$.
     * La similitud del coseno **no cambia**: $\cos(\mathbf{u}, \mathbf{v}') = \frac{72}{5 \cdot 15} = 0{,}96$.
 
-En el Tema 1 usarás la similitud del coseno para buscar palabras vecinas y resolver analogías porque te interesa comparar **orientaciones semánticas** con independencia de la frecuencia o norma del vector.
+En el Tema 1 usarás la similitud del coseno para buscar palabras vecinas y resolver analogías porque te interesa comparar **orientaciones semánticas** sin que la norma del vector influya directamente en la comparación.
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 2, TODO 2.1.
 
@@ -307,9 +307,9 @@ En el Tema 1 usarás la similitud del coseno para buscar palabras vecinas y reso
 
 **Reducciones por eje.** `x.sum(dim=k)`, `x.mean(dim=k)` o `torch.linalg.norm(x, dim=k)` operan a lo largo del eje `k` y lo **eliminan**: un tensor `(B, T, d)` sumado con `dim=1` queda `(B, d)`. Con `keepdim=True`, el eje se conserva con tamaño `1`: `(B, 1, d)`. NumPy hace lo mismo, pero el argumento se llama `axis` en lugar de `dim`.
 
-**Difusión.** Cuando operas dos tensores de formas distintas, PyTorch:
+**Difusión.** Cuando haces una operación entre dos tensores de formas distintas, PyTorch:
 1. alinea las formas **por la derecha** y, si a uno le faltan ejes, se los añade a la izquierda con tamaño `1`;
-2. en cada eje, las dos formas tienen que coincidir o una de ellas tiene que valer `1`; la que vale `1` se «estira» (sin copiar memoria).
+2. en cada eje, los dos tamaños tienen que coincidir o uno de ellos tiene que valer `1`; la que vale `1` se «estira» (sin copiar memoria).
 
 | Operación | Formas | Resultado | Dónde la verás |
 | :--- | :--- | :--- | :--- |
@@ -320,7 +320,7 @@ En el Tema 1 usarás la similitud del coseno para buscar palabras vecinas y reso
 
 Por eso `keepdim=True` es tan útil: la norma de cada fila de una matriz `(V, D)` es `(V,)`, que no se puede dividir con `(V, D)` (se alinearía con los `D` de la derecha); con `keepdim=True` es `(V, 1)` y se reparte por la fila. Si se te olvida, PyTorch suele avisar con un error del tipo *«The size of tensor a must match the size of tensor b»*: es la difusión diciéndote que las formas no encajan.
 
-* **El error silencioso clásico:** sumar un vector `(B,)` con una columna `(B, 1)` **no da error**: `(B,)` se alinea como `(1, B)` y el resultado es una matriz `(B, B)`. Si esperabas `(B,)`, todo lo que venga después estará mal sin que nada falle. Cuando una forma te sorprenda, imprímela.
+* **El error silencioso clásico:** sumar un vector `(B,)` con una columna `(B, 1)` **no da error**: `(B,)` se alinea como `(1, B)` y el resultado es una matriz `(B, B)`. Si esperabas `(B,)`, todo lo que venga después arrastrará esa forma equivocada sin que el programa se detenga. Cuando una forma te sorprenda, imprímela.
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 5, TODO 5.1 (normalizar filas y comparar con todas a la vez), 5.2 (media enmascarada) y 5.3 (predecir la forma de `(B,) + (B, 1)`).
 
@@ -339,7 +339,7 @@ Propiedades esenciales:
 
 ### Invariancia por traslación y estabilidad numérica
 
-En aritmética de punto flotante (`float32`), $e^{100}$ es ya inmenso y $e^{1000}$ desborda directamente a `inf`, produciendo `inf / inf = NaN`. Para evitarlo, aprovechamos que restar la misma constante $c$ a todos los *logits* **no cambia en absoluto el resultado matemático** (no es una aproximación):
+En aritmética de punto flotante (`float32`), $e^{100}$ es ya inmenso y $e^{1000}$ se desborda y pasa a valer `inf`, produciendo `inf / inf = NaN`. Para evitarlo, aprovechamos que restar la misma constante $c$ a todos los *logits* **no cambia en absoluto el resultado matemático** (no es una aproximación):
 
 $$\frac{e^{z_i - c}}{\sum_j e^{z_j - c}} = \frac{e^{-c} e^{z_i}}{e^{-c} \sum_j e^{z_j}} = \frac{e^{z_i}}{\sum_j e^{z_j}}$$
 
@@ -347,7 +347,7 @@ Si elegimos $c = \max(\mathbf{z})$, el mayor exponente pasa a ser $0$ ($e^0 = 1$
 
 * **Ejemplo numérico:** para $\mathbf{z} = [1000, 1002, 1000]$, restamos $\max(\mathbf{z}) = 1002$ y obtenemos $[-2, 0, -2]$.
   * Exponenciales: $[e^{-2},\, e^0,\, e^{-2}] \approx [0{,}1353,\, 1{,}0000,\, 0{,}1353]$ (suma $= 1{,}2707$).
-  * Probabilidades exactas: $[0{,}1065,\, 0{,}7870,\, 0{,}1065]$.
+  * Probabilidades (redondeadas a cuatro decimales): $[0{,}1065,\, 0{,}7870,\, 0{,}1065]$.
 
 ```python
 import torch
@@ -397,14 +397,14 @@ Como $p_y \in (0, 1]$, su logaritmo natural es negativo o cero, de modo que el s
 | $0{,}10$ | $2{,}30$ | Error claro |
 | $0{,}01$ | $4{,}61$ | Confianza alta en clases erróneas: castigo muy fuerte |
 
-El castigo logarítmico es deliberadamente asimétrico: al acercarse $p_y$ a cero, la pérdida se dispara hacia $+\infty$, produciendo gradientes grandes que empujan al modelo a corregir sus errores más seguros.
+El castigo logarítmico es deliberadamente asimétrico: al acercarse $p_y$ a cero, la pérdida se dispara hacia $+\infty$, así que los errores cometidos con mucha seguridad son los que más se castigan.
 
 ### El contrato estricto de `CrossEntropyLoss` en PyTorch
 
 Este es el error silencioso más habitual en los primeros laboratorios: en PyTorch, tanto `nn.CrossEntropyLoss()` como `F.cross_entropy(logits, targets)` aplican **`LogSoftmax` internamente** (es más estable que calcular *softmax* y luego el logaritmo por separado).
 
 Por tanto, en esta asignatura seguiremos dos reglas:
-1. **Primer argumento (`logits`):** pasa **siempre los *logits* crudos** de forma `(B, V)`. Si les aplicas `F.softmax` antes, PyTorch aplicará *softmax* dos veces sin lanzar error, aplastando la distribución y falseando tanto la pérdida como los gradientes.
+1. **Primer argumento (`logits`):** pasa **siempre los *logits* crudos** de forma `(B, V)`. Si les aplicas `F.softmax` antes, PyTorch aplicará *softmax* dos veces sin lanzar error, aplanando la distribución y falseando tanto la pérdida como los gradientes.
 2. **Segundo argumento (`targets`):** pasa un vector de **índices enteros** (`dtype=torch.long`) de forma `(B,)` con la clase correcta de cada ejemplo. PyTorch también admite probabilidades por clase en `float` de forma `(B, V)` (incluido un *one-hot* convertido a `float`), pero en el curso usaremos siempre índices. Un *one-hot* de enteros (`long`) da error.
 
 ```python
@@ -425,7 +425,7 @@ print(f"Correcta: {loss_ok.item():.4f} | Doble softmax (mal): {loss_mal.item():.
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 3, TODO 3.1 (la pérdida a mano), 3.2 (con `F.cross_entropy`) y 3.3 (el error de pasarle probabilidades).
 
-### De la entropía cruzada a `gather`: la log-probabilidad de la clase correcta
+### De la entropía cruzada a `gather`: el logaritmo de la probabilidad (log-probabilidad) de la clase correcta
 
 La entropía cruzada es, literalmente, **menos el logaritmo de la probabilidad de la clase correcta**: $L = -\ln p_y = -\text{log\_softmax}(\mathbf{z})_y$. Para un único ejemplo basta con indexar, pero cuando tienes una **secuencia** de $T$ posiciones (*logits* de forma `(T, V)` y un token correcto distinto en cada posición, forma `(T,)`) necesitas sacar, de cada fila, la columna de su token. Eso es lo que hace `gather`:
 
@@ -456,7 +456,7 @@ Ambas situaciones se resumen en una única regla de **descenso por gradiente** c
 
 $$w_{\text{nuevo}} = w - \eta \, \frac{\partial L}{\partial w}$$
 
-Por ejemplo, si $\frac{\partial L}{\partial w} = +2{,}5$ y $\eta = 0{,}1$, actualizamos $w_{\text{nuevo}} = w - 0{,}1 \cdot 2{,}5 = w - 0{,}25$. La actualización modifica el peso de forma incremental (si sumáramos el gradiente haríamos *ascenso*, empeorando la pérdida). Si $\eta$ es demasiado grande, el paso se pasa de largo y la pérdida oscila o diverge; si es demasiado pequeña, el aprendizaje avanza a paso de tortuga.
+Por ejemplo, si $\frac{\partial L}{\partial w} = +2{,}5$ y $\eta = 0{,}1$, actualizamos $w_{\text{nuevo}} = w - 0{,}1 \cdot 2{,}5 = w - 0{,}25$. La actualización modifica el peso de forma incremental (si sumáramos el gradiente haríamos *ascenso*, empeorando la pérdida). Si $\eta$ es demasiado grande, la actualización se pasa de largo y la pérdida oscila o diverge; si es demasiado pequeña, el aprendizaje avanza a paso de tortuga.
 
 ### Ejemplo numérico completo de *backpropagation* en 3 nodos
 
@@ -566,13 +566,13 @@ opt = torch.optim.SGD(modelo.parameters(), lr=0.1) # el optimizador recibe los p
 
 > 🧰 **CPU, GPU y `device`.** En `Lab0` todo se ejecuta en CPU, pero desde `Lab1_S1` cada cuaderno elige un dispositivo (`device`: `cuda`, `mps` en un Mac o `cpu`). La regla es una sola: **el modelo y todos los tensores que le pasas deben estar en el mismo `device`**; si no, PyTorch se detiene con `RuntimeError: Expected all tensors to be on the same device`. Un modelo se mueve con `modelo.to(device)`; un tensor hay que reasignarlo, `x = x.to(device)`, o crearlo ya allí, `torch.tensor([...], device=device)`. Y para imprimirlo con NumPy o dibujarlo con matplotlib, un tensor que está en la GPU o que lleva gradiente se pasa antes por `t.detach().cpu().numpy()`.
 
-En el primer reto de `Lab1_S1` te daremos `__init__` ya escrito y tendrás que escribir `forward`; en `Lab2`, `Lab3` y `Lab4` escribirás clases cada vez más completas, y en `Lab5_S1`, una capa propia (`LoRALinear`) con `nn.Parameter`.
+En uno de los retos de `Lab1_S1` te daremos `__init__` ya escrito y tendrás que escribir `forward`; en `Lab2`, `Lab3` y `Lab4` escribirás clases cada vez más completas, y en `Lab5_S1`, una capa propia (`LoRALinear`) con `nn.Parameter`.
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 6, TODO 6.1 (`__init__`), 6.2 (`forward`) y 6.3 (un paso con el optimizador, que debe dar exactamente lo mismo que el paso a mano de la celda 4).
 
 ---
 
-## Cierre práctico y lecturas de respaldo
+## Cierre práctico y lecturas complementarias
 
 1. **Verifica que dominas los seis bloques:** abre `Lab0_Nivelacion.ipynb` y completa las celdas 1 a 7 (la celda 0 solo prepara el entorno) hasta pasar todos los bloques `assert` sin errores.
 2. **Lectura de respaldo opcional en castellano:** si quieres una exposición más extensa de modelos lineales, *softmax* y redes neuronales clásicas, consulta los **capítulos 5 (*Modelos lineales*) y 6 (*Redes neuronales*)** de los [apuntes de CC6205 de la Universidad de Chile](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf).
