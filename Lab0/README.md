@@ -403,9 +403,9 @@ El castigo logarítmico es deliberadamente asimétrico: al acercarse $p_y$ a cer
 
 Este es el error silencioso más habitual en los primeros laboratorios: en PyTorch, tanto `nn.CrossEntropyLoss()` como `F.cross_entropy(logits, targets)` aplican **`LogSoftmax` internamente** (es más estable que calcular *softmax* y luego el logaritmo por separado).
 
-Por tanto, su contrato tiene dos reglas innegociables:
+Por tanto, en esta asignatura seguiremos dos reglas:
 1. **Primer argumento (`logits`):** pasa **siempre los *logits* crudos** de forma `(B, V)`. Si les aplicas `F.softmax` antes, PyTorch aplicará *softmax* dos veces sin lanzar error, aplastando la distribución y falseando tanto la pérdida como los gradientes.
-2. **Segundo argumento (`targets`):** pasa un vector de **índices enteros** (`dtype=torch.long`) de forma `(B,)`, no una matriz *one-hot* ni la salida de `torch.argmax` (que además no es diferenciable).
+2. **Segundo argumento (`targets`):** pasa un vector de **índices enteros** (`dtype=torch.long`) de forma `(B,)` con la clase correcta de cada ejemplo. PyTorch también admite probabilidades por clase en `float` de forma `(B, V)` (incluido un *one-hot* convertido a `float`), pero en el curso usaremos siempre índices. Un *one-hot* de enteros (`long`) da error.
 
 ```python
 logits = torch.tensor([[0.5, 2.0, -1.0]])       # (1, 3) logits crudos
