@@ -50,7 +50,7 @@ repetir la teoría de las presentaciones.
    se cuelan con `analogia(..., excluir=False)`.)*
 5. **Lectura honesta de los dos t-SNE** (`tsne_perp5.png`, `tsne_perp30.png`): qué cambia con la
    perplejidad y qué **no** se puede concluir de un t-SNE.
-6. **WEAT.** Tu *d* de Cohen y tu *p*; distingue sesgo estadístico de daño en un contexto de uso, y
+6. **WEAT.** Tu *d* de WEAT y tu *p*; distingue sesgo estadístico de daño en un contexto de uso, y
    comenta el efecto del género gramatical del español en la medición.
 
 ### Bloque Lab 2 · Modelos de secuencia (`Lab2_S1`, `Lab2_S2`)
