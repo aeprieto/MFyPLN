@@ -72,9 +72,10 @@ repetir la teoría de las presentaciones.
 
 ### Pregunta puente hacia el Tema 3 (obligatoria)
 
-12. ¿Por qué en `dependencia_larga.png` la LSTM supera ampliamente a la RNN en T = 60, pero aun así
-    acaba degradándose en T = 80? ¿Qué limitación estructural de la recurrencia habría que romper
-    para acceder a información lejana sin perderla paso a paso?
+12. ¿Qué muestran vuestras medias y dispersiones de `dependencia_larga.png` en T = 60 y T = 80 para
+    la RNN y la LSTM? Si la LSTM aguanta más pero también acaba degradándose, ¿qué limitación
+    estructural de la recurrencia habría que romper para acceder a información lejana sin perderla
+    paso a paso?
 
 ### Declaración de uso de IA
 
