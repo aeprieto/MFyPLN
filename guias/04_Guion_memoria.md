@@ -152,8 +152,10 @@ correcto y cómo lo comprobaste (pregunta 4 del [FAQ](FAQ.md)).
 
 Parte del borrador que genera `Lab6` (sección 5.3), completa todos los `[COMPLETAR]` de sus siete
 apartados (detalles, uso previsto y desaconsejado, datos, evaluación, riesgos medidos, coste y marco
-regulatorio) y guárdala como `model_card.md`. Describe **un solo modelo** (MiniGPT adaptado al
-dominio B); la comparativa con Qwen va en el informe.
+regulatorio) y guárdala como `model_card.md`. Describe **un solo modelo**: la variante de MiniGPT
+adaptada al dominio B que fijes en `MODELO_FICHA` (*full FT* o LoRA), identificada con su fichero de
+pesos. La comparativa entre variantes y con Qwen va en el informe. El experimento de sesgo de la
+sección 3 de `Lab6` usa dos modelos de control distintos: no atribuyas sus cifras a tu variante.
 
 ### Declaración de uso de IA
 
