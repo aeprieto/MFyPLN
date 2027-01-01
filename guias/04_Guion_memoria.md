@@ -112,7 +112,8 @@ correcto y cómo lo comprobaste (pregunta 4 del [FAQ](FAQ.md)).
 ### Bloque adaptación (Tema 4 · `Lab5_S1`, `Lab5_S2`, `Lab5_S3`)
 
 7. **Objetivos autosupervisados** (`Lab5_S1`, sección 1b): qué información usa cada objetivo, por qué
-   solo el causal genera texto y qué arquitectura encaja con cada uno.
+   el causal permite continuar un prefijo token a token, cómo genera T5 y por qué el enmascarado de BERT
+   no sirve directamente para generar, y qué arquitectura encaja con cada uno.
 8. **Coste de preentrenar** (sección 2b): ¿es Qwen2.5-1.5B Chinchilla-óptimo y por qué se elige así?;
    por qué la regla de 20 tokens por parámetro no aplica a tu corpus; qué implica para preentrenar o
    adaptar.
