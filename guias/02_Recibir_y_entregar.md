@@ -156,19 +156,43 @@ git push origin entrega-1
 
 1. Abre en el navegador, cambiando tu usuario:
    `https://github.com/mfpnl-uex/mfpnl-TU-USUARIO/tree/entrega-1`
-2. Esa página muestra **exactamente lo que se va a corregir**. Comprueba que están todos los
+2. Esa página muestra **exactamente lo que se va a corregir** (en cuanto declares ese commit en Moodle, 6.5). Comprueba que están todos los
    cuadernos con sus salidas, las gráficas y la memoria.
-3. Si falta algo, **no crees otra etiqueta con otro nombre**: mira el apartado 6.6.
+3. Si falta algo, **no crees otra etiqueta con otro nombre**: mira el apartado 6.7.
 
-### 6.5 Cómo recibe el profesor tu entrega
+### 6.5 Declarar tu entrega en Moodle (obligatorio, antes de las 23:59)
 
-Al terminar el plazo, el profesor descarga automáticamente de cada repositorio lo que hay en la
-etiqueta `entrega-1` (o `entrega-2`) **en ese momento**, y queda registrada la hora. Por eso:
+La etiqueta se puede mover y GitHub no guarda cuándo se movió, así que **la prueba de que entregaste
+en plazo es la tarea de Moodle** «Entrega 1» (o «Entrega 2»), en la sección «Entregas y evaluación». Cada commit
+tiene un identificador de 40 caracteres (su *SHA*) que depende de todo su contenido: si declaras ese
+identificador, queda fijado exactamente qué se corrige.
 
-- **Sin etiqueta en plazo, no hay entrega.** Lo que subas después no cuenta para esa entrega.
+1. En la carpeta de tu repositorio, obtén el identificador del commit de tu etiqueta:
+
+   ```bash
+   git log -1 --format=%H entrega-1
+   ```
+
+   Sale una línea de 40 letras y números (por ejemplo, `3c35a46e51afb37048c9105a078ed1cc8ab99b8e`).
+2. Escribe la dirección de ese commit cambiando tu usuario y pegando el identificador completo:
+   `https://github.com/mfpnl-uex/mfpnl-TU-USUARIO/commit/LOS-40-CARACTERES`
+3. **Ábrela en el navegador.** Si GitHub muestra el commit, está subido; si da error 404, revisa el
+   usuario o el identificador, o haz `git push` (paso 6.2).
+4. Pega esa dirección en la tarea de Moodle y guárdala. Moodle registra la hora y **no admite envíos
+   después de las 23:59**.
+
+### 6.6 Cómo recibe el profesor tu entrega
+
+Después del plazo, el profesor descarga de tu repositorio **exactamente el commit que declaraste en
+Moodle**. Por eso:
+
+- **Sin envío en Moodle en plazo, no hay entrega**, aunque la etiqueta exista.
+- El commit tiene que estar **subido a GitHub antes del plazo** (la comprobación del punto 3 de 6.5).
 - Puedes seguir trabajando y subiendo cambios después de entregar: no afectan a lo entregado.
+- La etiqueta sigue siendo útil para comprobar qué entregas (6.4); si no coincide con lo declarado en
+  Moodle, manda lo declarado en Moodle.
 
-### 6.6 Me he equivocado al etiquetar (antes del plazo)
+### 6.7 Me he equivocado al etiquetar (antes del plazo)
 
 **Antes del plazo** puedes corregirlo: sube lo que faltaba (paso 6.2) y mueve la etiqueta al último
 commit:
@@ -181,14 +205,15 @@ git tag -f entrega-1
 git push -f origin entrega-1
 ```
 
-y vuelve a comprobarlo (6.4). **Después del plazo** ya no sirve: se corrige la copia que se descargó
-al cerrarse.
+vuelve a comprobarlo (6.4) y **actualiza el envío de Moodle** con el nuevo identificador (6.5): el
+anterior ya no es el que quieres que se corrija. **Después del plazo** ya no sirve: se corrige el
+commit que declaraste en Moodle.
 
-### 6.7 Reentrega
+### 6.8 Reentrega
 
 Si una entrega presentada en plazo no llega al 4, tienes **una única reentrega** en el semestre: el
-mismo procedimiento con la etiqueta `reentrega-1` (o `reentrega-2`), en los **10 días siguientes** a la
-publicación de la nota. La reentrega se califica con un **máximo de 7**.
+mismo procedimiento con la etiqueta `reentrega-1` (o `reentrega-2`) y su tarea de Moodle
+(«Reentrega de la Entrega 1», o de la 2), en los **10 días siguientes** a la publicación de la nota. La reentrega se califica con un **máximo de 7**.
 
 ---
 
@@ -210,5 +235,6 @@ cópialos en la carpeta `Lab5/` de tu repositorio y súbelos (paso 4).
 | `git pull` dice que tus cambios locales serían sobrescritos | Te faltó guardar: `git add -A`, `git commit -m "Avance"` y vuelve a hacer `git pull`. |
 | `git push` rechazado (*non-fast-forward*) | Hay material nuevo en GitHub que no tienes: `git pull` y otra vez `git push`. |
 | `git push` falla por un archivo de más de 100 MB | Has añadido pesos o un adaptador por error. Pregunta en el foro antes de seguir. |
-| `git push origin entrega-1` dice `already exists` | Ya existe esa etiqueta en GitHub: mira el apartado 6.6. |
-| No sé si mi entrega está bien | Apartado 6.4: lo que ves en `…/tree/entrega-1` es lo que se corrige. |
+| `git push origin entrega-1` dice `already exists` | Ya existe esa etiqueta en GitHub: mira el apartado 6.7. |
+| No sé si mi entrega está bien | Apartado 6.4: lo que ves en `…/tree/entrega-1` es lo que se corrige, siempre que sea el commit que declaras en Moodle (6.5). |
+| La dirección del commit que voy a pegar en Moodle da 404 | Revisa tu usuario y que el identificador tenga los 40 caracteres; si están bien, te falta `git push` (6.2). |

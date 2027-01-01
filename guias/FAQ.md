@@ -104,7 +104,8 @@ que no haya alcanzado el mínimo **y que se hubiera presentado en plazo**. La ca
 reentrega está limitada.
 
 La reentrega se califica con un **máximo de 7** y se hace en los **10 días siguientes** a la
-publicación de la nota de esa entrega, con la etiqueta `reentrega-1` o `reentrega-2` en tu repositorio.
+publicación de la nota de esa entrega, con la etiqueta `reentrega-1` o `reentrega-2` en tu repositorio
+y su commit declarado en la tarea de Moodle de la reentrega.
 
 ### 10 · No puedo seguir la evaluación continua. ¿Qué hago?
 
@@ -118,8 +119,10 @@ Completas o mejoras el trabajo pendiente y haces la prueba oral sobre el conjunt
 
 ### 12 · ¿Qué pasa si entrego tarde?
 
-La entrega es la **etiqueta de Git** (`entrega-1` o `entrega-2`) en tu repositorio dentro del plazo:
-**sin etiqueta en plazo no hay entrega**. Además, una entrega fuera de plazo no puede acogerse a la
+La entrega es la **etiqueta de Git** (`entrega-1` o `entrega-2`) en tu repositorio **más el envío de
+su commit en la tarea de Moodle**, dentro del plazo (paso 6.5 de la guía «Recibir el material y
+entregar»). Moodle no admite envíos después de las 23:59: **sin envío en Moodle en plazo no hay
+entrega**. Además, una entrega fuera de plazo no puede acogerse a la
 reentrega (pregunta 9). Si prevés un problema real (salud, un solapamiento grave), escríbeme **antes**
 de la fecha, no después.
 

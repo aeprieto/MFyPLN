@@ -31,9 +31,11 @@ trabajos prácticos con su documentación técnica (50 %) y análisis crítico y
 
 Cada estudiante tiene un repositorio **privado** en GitHub, `mfpnl-uex/mfpnl-<tu-usuario>`, que solo
 veis tú y el profesor. **Entregar es poner una etiqueta** (`entrega-1` o `entrega-2`) en el estado de
-tu repositorio que quieres que se corrija, antes del plazo. Al cerrarse el plazo se descarga
-automáticamente lo que hay en cada etiqueta y queda registrada la hora: **sin etiqueta en plazo no hay
-entrega**. Antes del plazo puedes mover la etiqueta si te equivocas.
+tu repositorio que quieres que se corrija **y declarar ese commit en la tarea de Moodle** de la
+entrega, antes del plazo. Moodle registra la hora y no admite envíos tardíos; después del plazo se
+descarga exactamente el commit declarado: **sin envío en Moodle en plazo no hay entrega**, aunque la
+etiqueta exista. Antes del plazo puedes mover la etiqueta si te equivocas, y entonces actualizas el
+envío de Moodle.
 
 Los pasos exactos están en la guía [«Recibir el material y entregar»](02_Recibir_y_entregar.md).
 
@@ -109,7 +111,7 @@ preparación es repasar tu repositorio.
 
 En evaluación continua dispones de **una única reentrega** en el semestre, para **una** de las
 entregas que se presentó en plazo y no alcanzó el 4. Se hace con la etiqueta `reentrega-1` o
-`reentrega-2` en los **10 días siguientes** a la publicación de la nota, y se califica con un
+`reentrega-2`, declarada en su tarea de Moodle, en los **10 días siguientes** a la publicación de la nota, y se califica con un
 **máximo de 7**.
 
 ## Evaluación global
