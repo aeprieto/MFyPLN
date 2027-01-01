@@ -172,6 +172,9 @@ lo comprobaste (pregunta 4 del [FAQ](FAQ.md)).
 - **Rigor experimental:** hipótesis previas, semillas, comparaciones justas, prudencia al concluir.
 - **Honestidad técnica:** reconocer límites y resultados inesperados suma.
 - **Claridad y concisión:** respetar la extensión forma parte de la tarea.
+- **En la Entrega 2**, el análisis crítico (punto 14), la *model card* con la lectura crítica del punto 13
+  y la calidad de su argumentación valen **3,75 de los 10 puntos**: desglose en la guía de
+  [evaluación](03_Evaluacion.md).
 
 Recuerda que en la **prueba oral** se te preguntará sobre lo que has escrito aquí: escribe solo lo que
 sepas defender.

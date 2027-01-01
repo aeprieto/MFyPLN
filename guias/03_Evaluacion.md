@@ -92,6 +92,19 @@ En tu repositorio, con la etiqueta **`entrega-2`** (la lista detallada está al 
 `Lab4` incluye resueltas las clases de atención multi-cabeza y bloque de `Lab3_S2` como implementación
 de referencia; en `Lab3_S2` se evalúa la tuya, y en la prueba oral tendrás que explicarla.
 
+**El 15 % de análisis crítico dentro de la Entrega 2.** De los 10 puntos de la Entrega 2, **3,75** (el
+15 % de la asignatura) corresponden al análisis crítico y la argumentación, y cada evidencia cuenta una
+sola vez:
+
+| Qué se valora | Puntos |
+|---|---|
+| Contenido del análisis crítico (sección 5.4): capacidades frente a límites, sesgo y contexto de despliegue, responsabilidad y cumplimiento | 1,50 |
+| *Model card* (evaluación, riesgos medidos y límites de tu variante) y lectura crítica de la matriz multidimensional y la calibración | 1,50 |
+| Calidad de la argumentación: tesis clara, apoyada en tus cifras, que considera la objeción contraria y declara sus límites | 0,75 |
+
+Los otros **6,25** puntos son el resto del trabajo (cuadernos, bloques Transformer y adaptación,
+claridad y declaración de uso de IA). El mínimo de 4 se aplica a la nota completa de la Entrega 2.
+
 ---
 
 ## Prueba oral (35 %)
