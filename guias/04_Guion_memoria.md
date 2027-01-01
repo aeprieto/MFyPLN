@@ -57,9 +57,10 @@ repetir la teoría de las presentaciones.
 
 7. **Experimento obligado: *clipping*.** `lr=1e-1, clip=None` frente a `clip=1.0`: evolución de la
    pérdida y de la norma máxima del gradiente. ¿Qué es la explosión de gradientes y por qué el
-   *clipping* la controla sin cambiar la dirección del gradiente? ¿Por qué en vuestro clasificador
-   apenas se nota (pensad en la LSTM, en la longitud de las reseñas y en Adam) y en qué casos sí
-   sería imprescindible?
+   *clipping* la controla sin cambiar la dirección del gradiente? ¿Observasteis explosión o
+   diferencias apreciables? Proponed explicaciones para lo que visteis (pensad en la LSTM, en la longitud
+   de las reseñas y en Adam) y decid en qué casos sí sería imprescindible. Recordad que, con `clip=1.0`,
+   la norma mostrada es la previa al recorte.
 8. **Evaluación extrínseca: el puente con el Lab 1.** *Accuracy*, F1 y matriz de confusión en test de
    `clf_azar` frente a `clf_lab1` (`curva_clasificador.png`, `curva_puente_lab1.png`). ¿Ayudaron tus
    *embeddings*? ¿Por qué sí o por qué no?
