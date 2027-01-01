@@ -43,9 +43,13 @@ Los pasos exactos están en la guía [«Recibir el material y entregar»](02_Rec
 
 Cada cuaderno incluye **comprobaciones automáticas** (*sanity checks*). Tu entrega debe estar
 **ejecutada de arriba abajo** (*Restart* + *Run All*) en modo `"real"`, con todas las comprobaciones en
-verde y los avisos experimentales analizados. Si una comprobación está en rojo, ese apartado no alcanza
-el mínimo. Así la corrección se centra en tu comprensión: tus análisis, tus decisiones y la calidad de
-la memoria.
+verde y los avisos experimentales analizados. Si una comprobación de código (formas, máscaras,
+contratos de funciones) está en rojo, ese apartado no alcanza el mínimo. Algunas comprobaciones fijan
+umbrales experimentales que pueden variar entre equipos (CPU, Mac o Colab) aunque la semilla sea la
+misma: la semilla hace los resultados reproducibles en tu equipo, no idénticos en todos. Si una de ellas
+sale en rojo con tu código correcto, indícalo en la memoria con tu entorno y tu análisis: se revisará el
+código y, si hace falta, se reejecutará en un entorno equivalente antes de penalizar. Así la corrección
+se centra en tu comprensión: tus análisis, tus decisiones y la calidad de la memoria.
 
 **Qué se valora:** corrección técnica (comprobaciones en verde y código coherente con lo que cuentas),
 comprensión demostrada (interpretas los resultados, no los transcribes), análisis crítico y honestidad
