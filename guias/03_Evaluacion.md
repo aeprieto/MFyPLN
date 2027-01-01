@@ -48,7 +48,7 @@ Cada cuaderno incluye **comprobaciones automáticas** (*sanity checks*). Tu entr
 verde y los avisos experimentales analizados. Si una comprobación de código (formas, máscaras,
 contratos de funciones) está en rojo, ese apartado no alcanza el mínimo. Algunas comprobaciones fijan
 umbrales experimentales que pueden variar entre equipos (CPU, Mac o Colab) aunque la semilla sea la
-misma: la semilla hace los resultados reproducibles en tu equipo, no idénticos en todos. Si una de ellas
+misma, o con los datos (por ejemplo, algunos umbrales de `Lab1` con tu corpus real): la semilla hace los resultados reproducibles en tu equipo, no idénticos en todos. Si una de ellas
 sale en rojo con tu código correcto, indícalo en la memoria con tu entorno y tu análisis: se revisará el
 código y, si hace falta, se reejecutará en un entorno equivalente antes de penalizar. Así la corrección
 se centra en tu comprensión: tus análisis, tus decisiones y la calidad de la memoria.

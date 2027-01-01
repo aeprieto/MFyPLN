@@ -129,8 +129,10 @@ de la fecha, no después.
 ### 13 · ¿Cómo se corrigen las entregas?
 
 Cada cuaderno incluye **comprobaciones automáticas** (*sanity checks*). Tu entrega debe estar ejecutada
-de principio a fin con todas las comprobaciones en verde: si una está en rojo, ese apartado no alcanza
-el mínimo. Así la corrección se centra en lo importante: tu comprensión, tus análisis y tus decisiones,
+de principio a fin. Hay dos tipos de comprobaciones: las **estructurales** (formas, máscaras,
+contratos de funciones) se exigen, y si una está en rojo ese apartado no alcanza el mínimo; las de
+**resultado experimental** (umbrales que dependen de los datos o del equipo) se valoran con tu análisis
+(pregunta 19). Así la corrección se centra en lo importante: tu comprensión, tus análisis y tus decisiones,
 que están en la memoria y el informe. Después de la Entrega 1 recibirás un *feedback* colectivo con los
 errores más frecuentes del grupo, antes de empezar la parte más exigente del curso.
 
@@ -188,18 +190,20 @@ juguete.
 
 ### 19 · Un *sanity check* sale en rojo o avisa. ¿Qué significa?
 
-- **Rojo (el cuaderno se detiene):** hay un error que corregir antes de seguir.
-- **Aviso experimental** (por ejemplo, L5-6 o L5-8): no es un error de código, sino un resultado que no
-  ha salido como se esperaba. **Analízalo en el informe**: explicar por qué ocurre vale tanto como que
-  salga a la primera.
-- En `Lab1` con tu corpus real, algún resultado puede no cumplir el umbral por el propio corpus; en ese
-  caso, **justifícalo** en la memoria.
+- **Rojo en una comprobación estructural** (formas, máscaras, sumas, contratos de funciones): hay un
+  error de código que corregir antes de seguir. No depende del equipo ni de los datos.
+- **Rojo o aviso en un resultado experimental** (por ejemplo, L5-6 o L5-8, un umbral de `Lab1` con tu
+  corpus real o el rango del canario en `Lab6`): no tiene por qué ser un error de código, sino un
+  resultado que no ha salido como se esperaba, por los datos o por el equipo. Revisa tu código y, si
+  está bien, **analízalo en la memoria** con tu entorno (equipo, versiones) y la explicación: explicar por
+  qué ocurre vale tanto como que salga a la primera. El profesor revisará código, datos y entorno antes
+  de decidir.
 
 ### 20 · Mis cifras no coinciden con las de un compañero. ¿Lo tengo mal?
 
-No necesariamente. Con la misma semilla y el mismo equipo, los resultados se repiten; entre equipos
-distintos (CPU, Mac con MPS, GPU de Colab) cambian las operaciones numéricas y las cifras pueden variar,
-sobre todo en `Lab5_S3`. Lo que importa es que los *sanity checks* estructurales pasen y que interpretes
+No necesariamente. La semilla hace que los resultados se repitan en **tu** equipo con las mismas
+versiones; no garantiza cifras idénticas entre equipos distintos (CPU, Mac con MPS, GPU de Colab), donde
+cambian las operaciones numéricas, sobre todo en `Lab5_S3`, ni con otro corpus. Lo que importa es que los *sanity checks* estructurales pasen y que interpretes
 tus resultados con rigor: compara intervalos de confianza, no decimales.
 
 ---
