@@ -243,7 +243,8 @@ resultados pueden cambiar o algún cuaderno puede fallar.
 ### 26 · Tengo un Mac con procesador Intel (o un portátil Windows con procesador ARM)
 
 Esos equipos no tienen la versión de PyTorch que usa el curso: el script te lo avisará. Trabaja en
-**Google Colab** (gratuito; la [guía de instalación](01_Instalacion.md) explica cómo) o en otro equipo.
+**Google Colab** (gratuito; la [guía de instalación](01_Instalacion.md) explica cómo) o en otro equipo. Si
+usas Colab para todo, lee en esa guía qué archivos pasan de un laboratorio a otro y cómo conservarlos.
 
 ### 27 · ¿Por qué mi `Lab5_S3` dice LoRA y el de otra persona QLoRA?
 

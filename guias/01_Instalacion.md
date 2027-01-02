@@ -166,6 +166,19 @@ con corregirlo y **volver a ejecutar el script**, que se puede repetir sin miedo
 > **Equipos no compatibles con el entorno local:** los Mac con procesador **Intel** y los portátiles
 > Windows con procesador **ARM** (Snapdragon) no tienen la versión de PyTorch del curso. El script lo
 > detecta y te lo dice. En ese caso, trabaja en **Google Colab** (sección 9) o en otro equipo.
+>
+> **Si trabajas en Colab todo el curso**, ten en cuenta dos cosas. Colab borra los archivos al cerrar la
+> sesión, y abrir un cuaderno suelto desde GitHub no trae las demás carpetas. Varios laboratorios usan
+> archivos que crea otro:
+> - `Lab2_S1` y `Lab2_S2` leen `../Lab1/embeddings.npy` y `../Lab1/word2id.json` (los crea `Lab1_S1`);
+>   `Lab2_S2` y `Lab4` leen `../Lab1/corpus.txt`.
+> - `Lab5_S2`, `Lab5_S3` y `Lab6` usan `checkpoint_lab5_s1.pt` (lo crea `Lab5_S1`; `Lab6` lo busca en
+>   `../Lab5/`). Ese archivo no se sube a GitHub.
+>
+> Trabaja con una copia completa de tu repositorio (por ejemplo, en tu Google Drive montado en Colab),
+> ejecuta cada cuaderno desde su carpeta y guarda esos archivos al terminar cada sesión. A tu
+> repositorio solo van los cuadernos y resultados que se piden, nunca los pesos. Esta forma de trabajar
+> no está ensayada de principio a fin: si algo no encaja, pregunta en el foro.
 
 Para usar el entorno en la terminal (por ejemplo, para instalar algo a mano), actívalo:
 
@@ -249,8 +262,10 @@ debías (ver la tabla de problemas).
    repositorios privados y abre `Lab5/Lab5_S3_modelo_real_qlora_esqueleto.ipynb` de tu repositorio.
 2. *Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU* (la T4 gratuita sirve; tarda
    unos 35 minutos en total).
-3. Descomenta la línea `!pip install …` de la primera celda de código y ejecuta el cuaderno. Si `pip`
-   avisa de un conflicto con `cudf` o `pyarrow`, ignóralo: es un paquete de Colab que no se usa.
+3. Ejecuta el cuaderno: la primera celda de código detecta Colab e instala sola las dependencias. Si
+   `pip` avisa de un conflicto con paquetes de Colab que el cuaderno no usa (por ejemplo, `cudf` o
+   `pyarrow`) y las celdas siguientes importan sin error, puedes seguir; si la instalación falla o algo
+   no se puede importar, lee el error y pide ayuda.
 4. **Al terminar, descarga los resultados antes de cerrar la sesión** (Colab borra los archivos al
    desconectarse): desde el panel de archivos, `curvas_sft.png`, `comparativa_modelo_real.png`,
    `confusion_modelo_real.png` y `resultados_lab5_s3_cuda.json`; y el propio cuaderno ejecutado con

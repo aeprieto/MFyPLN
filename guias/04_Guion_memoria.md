@@ -25,7 +25,8 @@ cuaderno: **interprétala**. Este guion sigue punto por punto las listas de veri
    «el modelo mira a X *porque*…». Con pocas semillas, compara medias **y** desviaciones típicas.
 5. **Honestidad técnica.** Un resultado inesperado bien explicado vale más que uno «bonito» sin
    explicación. Un aviso experimental (L5-6, L5-8) se analiza, no se esconde.
-6. **Solo resultados del modo `"real"`.** Los del modo juguete no van a la memoria.
+6. **Solo resultados del modo `"real"`.** Los del modo juguete no van a la memoria. En `Lab2`, «real»
+   es el `resenas.csv` suministrado, que también es sintético: limita tus conclusiones a ese conjunto.
 7. **Declaración de uso de IA** al final (pregunta 4 del [FAQ](FAQ.md)).
 
 ---
@@ -44,7 +45,9 @@ repetir la teoría de las presentaciones.
    Sanity Check 1? ¿Garantiza la bajada de la pérdida (Sanity Check 2) que el espacio sea bueno?
    Justifícalo con tus vecinos, tus analogías y los t-SNE (`curva_perdida.png`).
 3. **Puente conceptual (obligatorio).** Relaciona SGNS con la factorización de la matriz PMI y con
-   los factores latentes de los sistemas de recomendación (Levy y Goldberg, 2014).
+   los factores latentes de los sistemas de recomendación (Levy y Goldberg, 2014). Precisa las hipótesis:
+   la forma `PMI − log k` aparece en el óptimo ideal si el ruido de los negativos es la marginal de
+   contexto; con el ruido suavizado del laboratorio y dimensión finita es una aproximación.
 4. **Experimento obligado: euclídea frente a coseno.** Vecinos de 2–3 palabras con distancia
    euclídea sobre `E` **sin normalizar**: qué se rompe y por qué. *(Opcional: qué palabras de consulta
    se cuelan con `analogia(..., excluir=False)`.)*
@@ -156,8 +159,8 @@ correcto y cómo lo comprobaste (pregunta 4 del [FAQ](FAQ.md)).
 Parte del borrador que genera `Lab6` (sección 5.3), completa todos los `[COMPLETAR]` de sus siete
 apartados (detalles, uso previsto y desaconsejado, datos, evaluación, riesgos medidos, coste y marco
 regulatorio) y guárdala como `model_card.md`. Describe **un solo modelo**: la variante de MiniGPT
-adaptada al dominio B que fijes en `MODELO_FICHA` (*full FT* o LoRA), identificada con su fichero de
-pesos. La comparativa entre variantes y con Qwen va en el informe. El experimento de sesgo de la
+adaptada al dominio B que fijes en `MODELO_FICHA` (*full FT* o LoRA), identificada por su variante y
+su receta de entrenamiento (indica el fichero local de pesos solo si lo has guardado; `Lab6` no lo guarda). La comparativa entre variantes y con Qwen va en el informe. El experimento de sesgo de la
 sección 3 de `Lab6` usa dos modelos de control distintos: no atribuyas sus cifras a tu variante.
 
 ### Declaración de uso de IA

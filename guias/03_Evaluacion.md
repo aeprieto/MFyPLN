@@ -125,7 +125,8 @@ preparación es repasar tu repositorio.
 En evaluación continua dispones de **una única reentrega** en el semestre, para **una** de las
 entregas que se presentó en plazo y no alcanzó el 4. Se hace con la etiqueta `reentrega-1` o
 `reentrega-2`, declarada en su tarea de Moodle, en los **10 días siguientes** a la publicación de la nota, y se califica con un
-**máximo de 7**.
+**máximo de 7**. Si tienes la bonificación del foro de cierre (+0,25 en la Entrega 2) y reentregas la
+Entrega 2, la bonificación se suma una sola vez y el máximo de 7 la incluye: `min(7; nota de la reentrega + 0,25)`.
 
 ## Evaluación global
 
