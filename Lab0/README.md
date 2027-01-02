@@ -359,11 +359,58 @@ En el Tema 1 usarás la similitud del coseno para buscar palabras vecinas y reso
 
 ### Difusión (*broadcasting*) y reducciones por eje
 
-**Reducciones por eje.** `x.sum(dim=k)`, `x.mean(dim=k)` o `torch.linalg.norm(x, dim=k)` operan a lo largo del eje `k` y lo **eliminan**: un tensor `(B, T, d)` sumado con `dim=1` queda `(B, d)`. Con `keepdim=True`, el eje se conserva con tamaño `1`: `(B, 1, d)`. NumPy hace lo mismo, pero el argumento se llama `axis` en lugar de `dim`.
+**El problema.** En los laboratorios hay que combinar continuamente tensores de formas distintas: dividir cada
+fila de una matriz por su longitud, poner a cero las posiciones de relleno de un lote, aplicar la misma máscara a
+todas las cabezas de atención… Con bucles `for` sería lento y fácil de equivocar. PyTorch lo hace en una línea con
+dos herramientas: **reducir por un eje** y la **difusión**.
 
-**Difusión.** Cuando haces una operación entre dos tensores de formas distintas, PyTorch:
-1. alinea las formas **por la derecha** y, si a uno le faltan ejes, se los añade a la izquierda con tamaño `1`;
-2. en cada eje, los dos tamaños tienen que coincidir o uno de ellos tiene que valer `1`; la que vale `1` se «estira» (sin copiar memoria).
+**Reducciones por eje: resumir filas o columnas.** Toma esta matriz de forma `(2, 3)`, 2 filas y 3 columnas:
+
+```
+M = [[1, 2, 3],
+     [4, 5, 6]]
+```
+
+* `M.sum(dim=0)` suma **a lo largo del eje 0** (bajando por cada columna): `[5, 7, 9]`, forma `(3,)`.
+* `M.sum(dim=1)` suma **a lo largo del eje 1** (recorriendo cada fila): `[6, 15]`, forma `(2,)`.
+* `M.sum(dim=1, keepdim=True)` hace lo mismo, pero **conserva el eje con tamaño 1**: `[[6], [15]]`, forma `(2, 1)`,
+  una columna.
+
+La regla: el eje que indicas **se colapsa y desaparece** de la forma; con `keepdim=True` se queda con tamaño `1`.
+Igual con `x.mean(dim=k)` o `torch.linalg.norm(x, dim=k)`, y con más ejes: un tensor `(B, T, d)` sumado con `dim=1`
+queda `(B, d)`, o `(B, 1, d)` con `keepdim=True`. NumPy hace lo mismo, pero el argumento se llama `axis`.
+
+**Difusión: operar con formas distintas sin escribir bucles.** Queremos que cada fila de `M` sume 1, dividiéndola por
+su propia suma:
+
+```
+M / M.sum(dim=1, keepdim=True)      # (2, 3) / (2, 1)
+```
+
+La columna `[[6], [15]]` se **«estira»** a lo ancho, como si fuera `[[6, 6, 6], [15, 15, 15]]` (sin copiar memoria
+de verdad), y se divide elemento a elemento:
+
+```
+[[1/6,  2/6,  3/6 ],
+ [4/15, 5/15, 6/15]]                # forma (2, 3): cada fila suma 1
+```
+
+Para decidir si dos formas encajan, PyTorch sigue dos reglas:
+1. **Alinea las formas por la derecha** y, si a una le faltan ejes, se los añade a la izquierda con tamaño `1`.
+2. **En cada eje, los dos tamaños tienen que coincidir o uno de ellos valer `1`.** El que vale `1` se estira.
+
+Aplicadas a dos casos:
+
+| Operación | Alineadas por la derecha | Eje a eje | Resultado |
+| :--- | :--- | :--- | :--- |
+| `(2, 3) / (2, 1)` | `(2, 3)` y `(2, 1)` | 3 y 1 → se estira el 1 · 2 y 2 → coinciden | `(2, 3)` ✓ |
+| `(2, 3) / (2,)`, sin `keepdim` | `(2, 3)` y `(1, 2)` | 3 y 2 → ni coinciden ni hay un 1 | **error** |
+
+Por eso `keepdim=True` es tan útil: sin él, la suma de cada fila es `(2,)`, que se alinearía con el eje de las
+columnas y no encaja. PyTorch avisa con un error del tipo *«The size of tensor a must match the size of tensor b»*:
+es la difusión diciéndote que las formas no encajan.
+
+Estos son los casos que verás en los laboratorios:
 
 | Operación | Formas | Resultado | Dónde la verás |
 | :--- | :--- | :--- | :--- |
@@ -372,9 +419,18 @@ En el Tema 1 usarás la similitud del coseno para buscar palabras vecinas y reso
 | Dividir cada ejemplo por su longitud | `(B, d) / (B, 1)` | `(B, d)` | `Lab2_S1` |
 | Máscara causal sobre un lote de atenciones | `(B, nh, T, T)` con `(T, T)` | `(B, nh, T, T)` | `Lab3_S1` y `Lab3_S2` |
 
-Por eso `keepdim=True` es tan útil: la norma de cada fila de una matriz `(V, D)` es `(V,)`, que no se puede dividir con `(V, D)` (se alinearía con los `D` de la derecha); con `keepdim=True` es `(V, 1)` y se reparte por la fila. Si se te olvida, PyTorch suele avisar con un error del tipo *«The size of tensor a must match the size of tensor b»*: es la difusión diciéndote que las formas no encajan.
+* **El error silencioso clásico:** a veces las formas encajan **sin que tú quisieras**, y entonces no hay error.
+  Con `a = [1, 2, 3]`, forma `(3,)`, y `b = [[10], [20], [30]]`, forma `(3, 1)`, esperarías `a + b = [11, 22, 33]`.
+  Pero `(3,)` se alinea como `(1, 3)`, los dos se estiran y sale una matriz `(3, 3)`:
 
-* **El error silencioso clásico:** sumar un vector `(B,)` con una columna `(B, 1)` **no da error**: `(B,)` se alinea como `(1, B)` y el resultado es una matriz `(B, B)`. Si esperabas `(B,)`, todo lo que venga después arrastrará esa forma equivocada sin que el programa se detenga. Cuando una forma te sorprenda, imprímela.
+  ```
+  [[11, 12, 13],
+   [21, 22, 23],
+   [31, 32, 33]]
+  ```
+
+  El programa no se detiene, y todo lo que venga después arrastrará esa forma equivocada. Cuando una forma te
+  sorprenda, imprímela (`print(x.shape)`).
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 5, TODO 5.1 (normalizar filas y comparar con todas a la vez), 5.2 (media enmascarada) y 5.3 (predecir la forma de `(B,) + (B, 1)`).
 
