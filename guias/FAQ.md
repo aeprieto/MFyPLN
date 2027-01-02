@@ -134,7 +134,7 @@ contratos de funciones) se exigen, y si una está en rojo ese apartado no alcanz
 **resultado experimental** (umbrales que dependen de los datos o del equipo) se valoran con tu análisis
 (pregunta 19). Así la corrección se centra en lo importante: tu comprensión, tus análisis y tus decisiones,
 que están en la memoria y el informe. Después de la Entrega 1 recibirás un *feedback* colectivo con los
-errores más frecuentes del grupo, antes de empezar la parte más exigente del curso.
+errores más frecuentes del grupo, antes de la sesión online del Tema 4.
 
 ---
 
@@ -276,8 +276,9 @@ No. Los cuadernos leen archivos de laboratorios anteriores con rutas relativas (
 ### 31 · ¿Cuántas horas me va a llevar?
 
 La asignatura tiene **3 ECTS**: unas **75 horas** en total, incluidas las sesiones. Se reparten en
-12 h de sesiones online (seis de 2 h), 14 h de sesiones asíncronas de práctica (siete de 2 h), 45 h de
-trabajo autónomo (incluida la preparación de la prueba oral) y 4 h de evaluación presencial (la prueba oral).
+12 h de sesiones online (seis de 2 h), 15 h asíncronas (siete sesiones de práctica de 2 h y 1 h de cuestionarios de
+autoevaluación), 45 h de trabajo autónomo (incluida la preparación de la prueba oral) y 3 h de evaluación presencial
+(la prueba oral), como fija el plan docente.
 El Tema 0 de nivelación cuenta dentro del trabajo autónomo del Tema 1. Los picos de trabajo son el `Lab4`
 (mini-GPT) y el Lab 5 (adaptación con un modelo real): resérvate tiempo esas semanas. Trabajar un poco
 cada semana es mucho más eficaz que intentar recuperar al final.

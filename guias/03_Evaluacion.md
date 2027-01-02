@@ -72,8 +72,7 @@ En tu repositorio, con la etiqueta **`entrega-1`** (la lista detallada está al 
    1.200–1.500 palabras**: los experimentos obligados, la pregunta puente hacia el Tema 3 y la
    declaración de uso de IA.
 
-Recibirás un *feedback* colectivo con los errores más frecuentes antes de empezar la parte más
-exigente del curso.
+Recibirás un *feedback* colectivo con los errores más frecuentes antes de la sesión online del Tema 4.
 
 ## Entrega 2 — Temas 3, 4 y 5 (40 %)
 
