@@ -720,16 +720,9 @@ Vamos propagando el gradiente desde $L$ hacia atrás multiplicando las derivadas
 
 1. **Derivada de la pérdida respecto a $p$:**
    $$\frac{\partial L}{\partial p} = -\frac{1}{p} = -\frac{1}{0{,}5} = -2{,}0$$
+2. **Derivada de la sigmoide respecto a $z$:** $\frac{\partial p}{\partial z} = \sigma^{\prime}(z) = \sigma(z)(1 - \sigma(z)) = p(1 - p) = 0,5 \cdot (1 - 0,5) = 0,25$
 
-2. **Derivada de la sigmoide respecto a $z$:** recordando que
-
-   $$
-   \sigma'(z) = \sigma(z)(1 - \sigma(z)) = p(1 - p)
-   $$
-  
-   obtenemos $\frac{\partial p}{\partial z} = 0,5 \cdot (1 - 0,5) = 0,25$.
-   Encadenamos los dos primeros nodos:
-   $$\frac{\partial L}{\partial z} = \frac{\partial L}{\partial p} \cdot \frac{\partial p}{\partial z} = (-2{,}0) \cdot 0{,}25 = -0{,}5$$
+   Encadenamos los dos primeros nodos: $\frac{\partial L}{\partial z} = \frac{\partial L}{\partial p} \cdot \frac{\partial p}{\partial z} = (-2,0) \cdot 0,25 = -0,5$
 3. **Derivadas del nodo lineal respecto a $w$ y $b$** ($\frac{\partial z}{\partial w} = x = 2{,}0$ y $\frac{\partial z}{\partial b} = 1{,}0$):
    $$\frac{\partial L}{\partial w} = \frac{\partial L}{\partial z} \cdot \frac{\partial z}{\partial w} = (-0{,}5) \cdot 2{,}0 = -1{,}0$$
    $$\frac{\partial L}{\partial b} = \frac{\partial L}{\partial z} \cdot \frac{\partial z}{\partial b} = (-0{,}5) \cdot 1{,}0 = -0{,}5$$
