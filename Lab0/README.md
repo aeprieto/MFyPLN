@@ -371,8 +371,13 @@ M = [[1, 2, 3],
      [4, 5, 6]]
 ```
 
-* `M.sum(dim=0)` suma **a lo largo del eje 0** (bajando por cada columna): `[5, 7, 9]`, forma `(3,)`.
-* `M.sum(dim=1)` suma **a lo largo del eje 1** (recorriendo cada fila): `[6, 15]`, forma `(2,)`.
+El eje 0 son las **filas** y el eje 1, las **columnas** (primero filas, luego columnas, como en la forma `(2, 3)`).
+El eje que indicas en `dim` es el que **se suma y desaparece**:
+
+* `M.sum(dim=0)` colapsa el eje de las **filas**: suma las dos filas entre sí, `[1, 2, 3] + [4, 5, 6]`, y queda
+  **un número por columna**: `[5, 7, 9]`, forma `(3,)`.
+* `M.sum(dim=1)` colapsa el eje de las **columnas**: suma los tres números de cada fila, `1 + 2 + 3` y `4 + 5 + 6`,
+  y queda **un número por fila**: `[6, 15]`, forma `(2,)`.
 * `M.sum(dim=1, keepdim=True)` hace lo mismo, pero **conserva el eje con tamaño 1**: `[[6], [15]]`, forma `(2, 1)`,
   una columna.
 
