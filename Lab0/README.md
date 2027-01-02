@@ -800,7 +800,34 @@ for x_batch, y_batch in dataloader:
 
 ## Bloque 0.5: del cálculo suelto a un modelo (`nn.Module` y el optimizador)
 
-En los bloques anteriores has trabajado con tensores sueltos (`W`, `U`) y has actualizado los pesos a mano. En todos los laboratorios, en cambio, los modelos se escriben como **clases que heredan de `nn.Module`**, y la actualización la hace un **optimizador**. El patrón es siempre el mismo:
+**El punto de partida: entrenar a mano.** En la celda 4 del cuaderno entrenas un modelo con dos tensores de pesos, `W` (la tabla de *embeddings*) y `U` (la matriz de salida), y lo haces todo tú. En esquema:
+
+```python
+W = torch.randn(V, D, requires_grad=True)   # 1. crear CADA tensor de pesos
+U = torch.randn(D, V, requires_grad=True)
+
+logits = W[idx] @ U                         # 2. escribir el cálculo
+loss = F.cross_entropy(logits, target)
+loss.backward()
+
+with torch.no_grad():                       # 3. actualizar CADA tensor
+    W -= lr * W.grad
+    U -= lr * U.grad
+W.grad.zero_()                              # 4. y vaciar CADA gradiente
+U.grad.zero_()
+```
+
+**El problema: los modelos de verdad tienen muchos más tensores.** Con dos es manejable, pero piensa en los que vas a construir:
+
+* el Skip-gram de `Lab1_S1`: 2 tablas de *embeddings*;
+* el clasificador de `Lab2_S1`: un *embedding*, una LSTM (con 4 tensores de pesos) y una capa lineal;
+* el mini-GPT de `Lab4`: 40 tensores de pesos, con unos 344.000 parámetros en total.
+
+Crear, actualizar, vaciar, mover a la GPU y guardar en disco 40 tensores uno por uno sería larguísimo, y es muy fácil olvidar alguno. Y si olvidas actualizar uno, ese peso se queda congelado **sin que ningún error te avise**: el modelo simplemente aprende peor.
+
+**La solución: agrupar el modelo en una clase.** PyTorch ofrece `nn.Module`. Escribes el modelo como una clase que hereda de él: en `__init__` creas las capas (cada una trae sus propios pesos) y en `forward` escribes el cálculo. PyTorch **registra automáticamente** todos los pesos de todas las capas, y a partir de ahí basta una línea para actualizarlos todos (`opt.step()`), vaciar todos sus gradientes (`opt.zero_grad()`) o moverlos todos a la GPU (`modelo.to(device)`). Es lo que harás en **todos** los laboratorios.
+
+Este es el mismo modelo de la celda 4, escrito así (`nn.Embedding` hace el papel de `W`, y `nn.Linear`, el de `U`):
 
 ```python
 import torch.nn as nn
@@ -819,6 +846,18 @@ modelo = MiniModelo(V=5, D=3)
 logits = modelo(torch.tensor([0, 1]))              # llamar al modelo ejecuta forward -> (2, 5)
 opt = torch.optim.SGD(modelo.parameters(), lr=0.1) # el optimizador recibe los parámetros registrados
 ```
+
+**Qué cambia respecto a la versión a mano:**
+
+| A mano (celda 4) | Con `nn.Module` y un optimizador (celda 6) |
+| :--- | :--- |
+| Crear `W` y `U` con `requires_grad=True` | `__init__` crea las capas, y PyTorch registra sus pesos |
+| Escribir `W[idx] @ U` cada vez | `forward` escribe el cálculo una sola vez; se usa con `modelo(idx)` |
+| `W -= lr * W.grad` y `U -= lr * U.grad` | `opt.step()` actualiza todos los pesos registrados |
+| `W.grad.zero_()` y `U.grad.zero_()` | `opt.zero_grad()` los vacía todos |
+| Mover cada tensor con `.to(device)` | `modelo.to(device)` mueve el modelo entero |
+
+Las cuentas son exactamente las mismas: la celda 6 del cuaderno comprueba que un paso con la clase y el optimizador da el mismo resultado, número a número, que el paso a mano de la celda 4. La diferencia es que ahora el código funciona igual con 2 tensores que con 40.
 
 * **`__init__` crea las capas; `forward` hace el cálculo.** Todo lo que asignas como `self.algo = nn.Capa(...)` queda registrado: aparece en `modelo.parameters()` (lo que optimiza el optimizador), en `print(modelo)` y al guardar el modelo. Nunca llames a `modelo.forward(x)` directamente: usa `modelo(x)`.
 * **`nn.Linear(entrada, salida)` guarda sus pesos como `(salida, entrada)`** y calcula `x @ weight.T + bias` (es el caso de la transpuesta del Bloque 0.1).
