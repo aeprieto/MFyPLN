@@ -107,13 +107,16 @@ correcto y cómo lo comprobaste (pregunta 4 del [FAQ](FAQ.md)).
    validación y muestras generadas.
 4. **Atención.** Interpretación **cautelosa** de al menos 3 cabezas de al menos dos capas, comparando
    la frase de entrenamiento, la de validación y el modelo sin entrenar (`mapas_atencion*.png`): qué
-   impone la máscara y qué aprende el modelo (Jain y Wallace, 2019).
+   impone la máscara y qué aprende el modelo (Jain y Wallace, 2019). Si hicisteis la intervención opcional
+   de anular cabezas, contrastadla con lo que sugerían los mapas.
 5. **Ablaciones.** La posicional (resuelta) y **la tuya** (cabezas, profundidad o contexto): hipótesis
    escrita **antes** de ejecutar, media ± desviación con 3 semillas, parámetros, tiempo e interpretación.
 6. **Posición.** Diferencia entre los *embeddings* posicionales absolutos de tu MiniGPT (una tabla
    aprendida de `ctx` filas que se suma a los *tokens*) y RoPE (rotar $Q$ y $K$ según la posición, GG6).
    ¿Por qué con los primeros el modelo no puede procesar secuencias más largas que `ctx`, y qué cambia
-   con RoPE?
+   con RoPE? Si ejecutasteis la tarea de copia opcional (sección 11b de `Lab4`), usadla para responder
+   también a la pregunta puente del Tema 2: ¿por qué con el alfabeto compartido hacen falta las posiciones
+   y con el original no?
 
 ### Bloque adaptación (Tema 4 · `Lab5_S1`, `Lab5_S2`, `Lab5_S3`)
 
