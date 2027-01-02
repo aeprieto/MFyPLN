@@ -93,6 +93,12 @@ correcto y cómo lo comprobaste (pregunta 4 del [FAQ](FAQ.md)).
 
 ## Entrega 2 · Informe técnico (Temas 3, 4 y 5)
 
+> **Si vas justo de tiempo (Temas 3 y 4).** Cada cuaderno de `Lab3`, `Lab4` y `Lab5` empieza con un cuadro 🗺️ que
+> separa lo imprescindible (🔴) de lo opcional (🟢). Lo opcional puede sumar, pero **no hace falta para la nota
+> máxima** y su ausencia no resta. En este guion es opcional: la intervención de anular cabezas (punto 4), la tarea
+> de copia de la sección 11b de `Lab4` (punto 6), la energía SVD de la sección 8c de `Lab5_S2` (punto 10), las
+> preguntas 7 y 8 de `Lab5_S3` y `Lab5_S3b` (punto 12). Todo lo demás es imprescindible.
+
 ### Bloque Transformer (Tema 3 · `Lab3_S1`, `Lab3_S2`, `Lab4`)
 
 1. **Las tres comprobaciones de `Lab3_S1`**, con tus mediciones:

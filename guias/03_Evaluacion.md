@@ -55,7 +55,8 @@ se centra en tu comprensión: tus análisis, tus decisiones y la calidad de la m
 
 **Qué se valora:** corrección técnica (comprobaciones en verde y código coherente con lo que cuentas),
 comprensión demostrada (interpretas los resultados, no los transcribes), análisis crítico y honestidad
-técnica (reconocer límites puntúa a favor) y claridad.
+técnica (reconocer límites puntúa a favor) y claridad. Lo marcado como opcional (🟢 en los cuadernos) puede sumar,
+pero no hace falta para la nota máxima y su ausencia no resta.
 
 ---
 
