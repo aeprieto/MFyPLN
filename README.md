@@ -27,7 +27,7 @@ Léelas en este orden antes de la primera sesión:
 ## Cómo empezar
 
 1. Envía tu usuario de GitHub en el formulario del campus virtual. Recibirás una invitación a tu
-   propio repositorio **privado**, `mfpnl-uex/mfpnl-<tu-usuario>`, con una copia de este material.
+   propio repositorio **privado**, `MFyPLN-UEx/MFyPLN-<tu-usuario>`, con una copia de este material.
    Acéptala y trabaja siempre en él, nunca en este (y no hagas *fork* de este repositorio: sería
    público).
 2. Clona tu repositorio (guía [02](guias/02_Recibir_y_entregar.md)) y, desde su carpeta, crea el entorno virtual con Python 3.12 y las mismas

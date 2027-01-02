@@ -297,7 +297,7 @@ tienes todo lo que pide la asignatura, y están explicados paso a paso en la gu�
 
 ### 34 · ¿Mi repositorio debe ser público o privado?
 
-**Privado.** Tu repositorio de `mfpnl-uex` se crea privado y solo lo veis tú y el profesor. No hagas un *fork*
+**Privado.** Tu repositorio de `MFyPLN-UEx` se crea privado y solo lo veis tú y el profesor. No hagas un *fork*
 público del repositorio del curso ni copies tus soluciones en un repositorio público.
 
 **Tampoco al terminar el curso**: los laboratorios se reutilizan en cursos siguientes y publicar tus

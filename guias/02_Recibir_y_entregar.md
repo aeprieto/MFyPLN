@@ -6,7 +6,7 @@ Esta guía explica cómo recibirás el material del curso y cómo tienes que ent
 profesor pueda acceder a tus entregas. Sigue los pasos **en orden** y copia las órdenes tal cual.
 La instalación de Python, Git y VS Code está en la [*Guía de instalación del entorno*](01_Instalacion.md).
 
-**La idea en una frase:** tienes un repositorio privado en GitHub, `mfpnl-uex/mfpnl-<tu-usuario>`,
+**La idea en una frase:** tienes un repositorio privado en GitHub, `MFyPLN-UEx/MFyPLN-<tu-usuario>`,
 que solo veis tú y el profesor. Ahí recibes el material, ahí trabajas y ahí entregas, poniendo una
 **etiqueta** (`entrega-1`, `entrega-2`) en el estado que quieres que se corrija.
 
@@ -24,18 +24,18 @@ que solo veis tú y el profesor. Ahí recibes el material, ahí trabajas y ahí 
 ## Paso 2 · Aceptar la invitación (tienes 7 días)
 
 Cuando el profesor cree tu repositorio te llegará un correo de GitHub con un asunto parecido a
-*«aeprieto invited you to mfpnl-uex/mfpnl-tu-usuario»*.
+*«aeprieto invited you to MFyPLN-UEx/MFyPLN-tu-usuario»*.
 
 1. Pulsa **View invitation** en el correo (o entra en github.com/notifications, o directamente en
-   `https://github.com/mfpnl-uex/mfpnl-TU-USUARIO/invitations`).
+   `https://github.com/MFyPLN-UEx/MFyPLN-TU-USUARIO/invitations`).
 2. Pulsa **Accept invitation**.
-3. Comprueba que puedes abrir `https://github.com/mfpnl-uex/mfpnl-TU-USUARIO`: verás el README del
+3. Comprueba que puedes abrir `https://github.com/MFyPLN-UEx/MFyPLN-TU-USUARIO`: verás el README del
    curso, `prueba_entorno.ipynb`, `Lab0/`, `Lab1/` y `presentaciones/`.
 
 > Si la invitación caduca (7 días) o no te llega, avisa en el foro: se te reenvía.
 >
 > **No hagas *fork* del repositorio público del curso** (`aeprieto/MFyPLN`): un *fork* es público y
-> cualquiera vería tus soluciones. Trabaja solo en tu repositorio de `mfpnl-uex`.
+> cualquiera vería tus soluciones. Trabaja solo en tu repositorio de `MFyPLN-UEx`.
 
 ---
 
@@ -45,11 +45,11 @@ En una terminal (en Windows, PowerShell; en Mac, Terminal), ve a la carpeta dond
 escribe, cambiando `TU-USUARIO` por el tuyo:
 
 ```bash
-git clone https://github.com/mfpnl-uex/mfpnl-TU-USUARIO.git
+git clone https://github.com/MFyPLN-UEx/MFyPLN-TU-USUARIO.git
 ```
 
 ```bash
-cd mfpnl-TU-USUARIO
+cd MFyPLN-TU-USUARIO
 ```
 
 Si te pide iniciar sesión, sigue el paso 2 de la [*Guía de instalación*](01_Instalacion.md) (GitHub ya no acepta
@@ -155,7 +155,7 @@ git push origin entrega-1
 ### 6.4 Comprobar que el profesor verá lo correcto (¡no te lo saltes!)
 
 1. Abre en el navegador, cambiando tu usuario:
-   `https://github.com/mfpnl-uex/mfpnl-TU-USUARIO/tree/entrega-1`
+   `https://github.com/MFyPLN-UEx/MFyPLN-TU-USUARIO/tree/entrega-1`
 2. Esa página muestra **exactamente lo que se va a corregir** (en cuanto declares ese commit en Moodle, 6.5). Comprueba que están todos los
    cuadernos con sus salidas, las gráficas y la memoria.
 3. Si falta algo, **no crees otra etiqueta con otro nombre**: mira el apartado 6.7.
@@ -175,7 +175,7 @@ identificador, queda fijado exactamente qué se corrige.
 
    Sale una línea de 40 letras y números (por ejemplo, `3c35a46e51afb37048c9105a078ed1cc8ab99b8e`).
 2. Escribe la dirección de ese commit cambiando tu usuario y pegando el identificador completo:
-   `https://github.com/mfpnl-uex/mfpnl-TU-USUARIO/commit/LOS-40-CARACTERES`
+   `https://github.com/MFyPLN-UEx/MFyPLN-TU-USUARIO/commit/LOS-40-CARACTERES`
 3. **Ábrela en el navegador.** Si GitHub muestra el commit, está subido; si da error 404, revisa el
    usuario o el identificador, o haz `git push` (paso 6.2).
 4. Pega esa dirección en la tarea de Moodle y guárdala. Moodle registra la hora y **no admite envíos

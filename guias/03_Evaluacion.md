@@ -29,7 +29,7 @@ trabajos prácticos con su documentación técnica (50 %) y análisis crítico y
 
 ## Cómo se entrega
 
-Cada estudiante tiene un repositorio **privado** en GitHub, `mfpnl-uex/mfpnl-<tu-usuario>`, que solo
+Cada estudiante tiene un repositorio **privado** en GitHub, `MFyPLN-UEx/MFyPLN-<tu-usuario>`, que solo
 veis tú y el profesor. **Entregar es poner una etiqueta** (`entrega-1` o `entrega-2`) en el estado de
 tu repositorio que quieres que se corrija **y declarar ese commit en la tarea de Moodle** de la
 entrega, antes del plazo. Moodle registra la hora y no admite envíos tardíos; después del plazo se

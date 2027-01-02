@@ -100,7 +100,7 @@ incluyen. Esta guía usa VS Code porque es lo que se usa en las sesiones.
 
 ## 4 · Tu repositorio del curso
 
-Cada estudiante trabaja en **su propio repositorio privado**, `mfpnl-uex/mfpnl-<tu-usuario>`, que solo
+Cada estudiante trabaja en **su propio repositorio privado**, `MFyPLN-UEx/MFyPLN-<tu-usuario>`, que solo
 veis tú y el profesor. Para tenerlo en tu ordenador, sigue los **pasos 1 a 3** de la guía
 [«Recibir el material y entregar»](02_Recibir_y_entregar.md): enviar tu usuario de GitHub en el
 formulario del campus, aceptar la invitación y clonar el repositorio. Después vuelve aquí y sigue con el
@@ -313,7 +313,7 @@ token, porque el modelo es abierto.
 ## 11 · Lista de verificación: listo para el Tema 1
 
 - [ ] `python --version`, con `.venv` activo, responde `Python 3.12.x`.
-- [ ] Has aceptado la invitación a `mfpnl-uex/mfpnl-<tu-usuario>` y has clonado **tu** repositorio privado.
+- [ ] Has aceptado la invitación a `MFyPLN-UEx/MFyPLN-<tu-usuario>` y has clonado **tu** repositorio privado.
 - [ ] El script `configurar_entorno` terminó con «Entorno listo».
 - [ ] VS Code abre los cuadernos con el kernel de `.venv`.
 - [ ] `prueba_entorno.ipynb` termina con «✓ Entorno listo» tras *Restart* + *Run All*.
