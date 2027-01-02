@@ -172,7 +172,7 @@ con corregirlo y **volver a ejecutar el script**, que se puede repetir sin miedo
 > archivos que crea otro:
 > - `Lab2_S1` y `Lab2_S2` leen `../Lab1/embeddings.npy` y `../Lab1/word2id.json` (los crea `Lab1_S1`);
 >   `Lab2_S2` y `Lab4` leen `../Lab1/corpus.txt`.
-> - `Lab5_S2`, `Lab5_S3` y `Lab6` usan `checkpoint_lab5_s1.pt` (lo crea `Lab5_S1`; `Lab6` lo busca en
+> - `Lab5_S2` y `Lab6` usan `checkpoint_lab5_s1.pt` (lo crea `Lab5_S1`; `Lab6` lo busca en
 >   `../Lab5/`). Ese archivo no se sube a GitHub.
 >
 > Trabaja con una copia completa de tu repositorio (por ejemplo, en tu Google Drive montado en Colab),
