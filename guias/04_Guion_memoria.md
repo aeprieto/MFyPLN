@@ -66,7 +66,8 @@ repetir la teoría de las presentaciones.
    la norma mostrada es la previa al recorte.
 8. **Evaluación extrínseca: el puente con el Lab 1.** *Accuracy*, F1 y matriz de confusión en test de
    `clf_azar` frente a `clf_lab1` (`curva_clasificador.png`, `curva_puente_lab1.png`). ¿Ayudaron tus
-   *embeddings*? ¿Por qué sí o por qué no?
+   *embeddings*? ¿Por qué sí o por qué no? Con 75 reseñas de test, un solo error mueve la *accuracy* 1,3 puntos:
+   antes de concluir, comparad la diferencia con la dispersión entre semillas (experimento opcional de `Lab2_S1`).
 9. **Generación.** Perplejidad en validación y diagnóstico de las tres temperaturas (τ = 0,3, 0,8 y
    1,5), con un fragmento de cada salida.
 10. **RNN frente a LSTM.** Conteo de parámetros a igual `d_h` (control de capacidad) y lectura de
@@ -77,9 +78,10 @@ repetir la teoría de las presentaciones.
 ### Pregunta puente hacia el Tema 3 (obligatoria)
 
 12. ¿Qué muestran vuestras medias y dispersiones de `dependencia_larga.png` en T = 60 y T = 80 para
-    la RNN y la LSTM? Si la LSTM aguanta más pero también acaba degradándose, ¿qué limitación
-    estructural de la recurrencia habría que romper para acceder a información lejana sin perderla
-    paso a paso?
+    la RNN y la LSTM, con el mismo presupuesto de 20 épocas? Si la LSTM aguanta más pero también acaba
+    degradándose, ¿es un límite de lo que la red puede representar o de lo que consigue aprender en ese
+    presupuesto? ¿Qué limitación estructural de la recurrencia habría que romper para acceder a
+    información lejana sin que tenga que viajar paso a paso?
 
 ### Declaración de uso de IA
 
