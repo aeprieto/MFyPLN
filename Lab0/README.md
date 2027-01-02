@@ -800,6 +800,15 @@ for x_batch, y_batch in dataloader:
 
 ## Bloque 0.5: del cálculo suelto a un modelo (`nn.Module` y el optimizador)
 
+**La idea, sin código.** Recuerda las «ruedas» del Bloque 0.0: los pesos de un modelo son como las ruedas de un ecualizador, y entrenar es girarlas un poco cada vez en la dirección que hace bajar la pérdida. Hasta ahora has tenido **dos** bloques de ruedas (los tensores `W` y `U` de la celda 4) y los has girado tú, a mano, uno por uno: calcular cuánto hay que girarlos (el gradiente), girarlos y volver a poner el contador a cero para el paso siguiente.
+
+Ahora imagina la mesa de mezclas de un estudio de grabación, con cientos de controles. Nadie los gira uno a uno: la mesa los tiene todos **montados y etiquetados en un mismo panel**, y un sistema automático puede moverlos todos a la vez con la misma regla. Tu mini-GPT de `Lab4` es esa mesa: tiene 40 bloques de ruedas y unos 344.000 números que ajustar. En PyTorch:
+
+* **`nn.Module` es el panel:** una clase donde montas las piezas del modelo (las capas) y que lleva la cuenta de todas sus ruedas, sin que tengas que apuntarlas tú.
+* **El optimizador es el sistema automático:** recibe la lista completa de ruedas del panel (`modelo.parameters()`) y, en cada paso, las gira todas según su gradiente (`opt.step()`) y pone todos los contadores a cero (`opt.zero_grad()`).
+
+Con el ejemplo concreto del cuaderno: en la celda 4 das un paso de entrenamiento para que el modelo, al ver «rey», prediga mejor «corona» (el par «rey» → «corona»). Para ello usa dos tablas de números: `W`, con un vector por palabra, y `U`, que convierte ese vector en una puntuación para cada palabra del vocabulario. La celda 6 hace **exactamente el mismo cálculo**; lo único que cambia es **quién lleva la cuenta de las tablas y quién las actualiza**: tú, a mano, o la clase y el optimizador. Veámoslo en código.
+
 **El punto de partida: entrenar a mano.** En la celda 4 del cuaderno entrenas un modelo con dos tensores de pesos, `W` (la tabla de *embeddings*) y `U` (la matriz de salida), y lo haces todo tú. En esquema:
 
 ```python
