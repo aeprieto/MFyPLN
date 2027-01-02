@@ -256,6 +256,19 @@ En aprendizaje profundo rara vez procesamos un ejemplo aislado: apilamos $B$ eje
 
 $$(B, d_{\text{in}}) \times (d_{\text{in}}, d_{\text{out}}) \to (B, d_{\text{out}})$$
 
+**Cómo leer esta fórmula.** Cada paréntesis es la **forma** (tamaño) de una matriz, escrita como (filas, columnas):
+
+* **$B$** (*batch*, lote): cuántos ejemplos procesas a la vez. Si pasas 32 frases juntas por la red, $B = 32$.
+* **$d_{\text{in}}$** (dimensión de entrada): cuántos números describen cada ejemplo al entrar. Si cada palabra es un vector de 128 números, $d_{\text{in}} = 128$.
+* **$d_{\text{out}}$** (dimensión de salida): cuántos números describen cada ejemplo al salir de la capa. Si la capa los resume en 64, $d_{\text{out}} = 64$.
+* **$X$**, de forma $(B, d_{\text{in}})$: la tabla de entradas. Cada **fila** es un ejemplo y cada **columna**, una característica.
+* **$W$**, de forma $(d_{\text{in}}, d_{\text{out}})$: la matriz de pesos de la capa, lo que la red aprende. Tiene una fila por cada número de entrada y una columna por cada número de salida.
+* **$\times$** es el producto de matrices, y **$\to$** indica la forma del resultado: siguen siendo $B$ filas, una por ejemplo, pero ahora cada una tiene $d_{\text{out}}$ números.
+
+**La regla:** dos matrices solo se pueden multiplicar si el número de **columnas** de la primera coincide con el número de **filas** de la segunda. Esa dimensión común ($d_{\text{in}}$) «desaparece» y quedan las de fuera. Con números: $(32, 128) \times (128, 64) \to (32, 64)$; entran 32 ejemplos de 128 números y salen los mismos 32 ejemplos, cada uno con 64.
+
+**Qué le pasa a cada ejemplo:** cada número de salida es una suma ponderada de los $d_{\text{in}}$ números de entrada de ese ejemplo, con los pesos de una columna de $W$; como $W$ tiene $d_{\text{out}}$ columnas, salen $d_{\text{out}}$ números por ejemplo. Los ejemplos del lote **no se mezclan** entre sí: la fila 5 de la salida solo depende de la fila 5 de la entrada. Por eso se puede procesar un lote entero de una vez, lo que en una GPU es mucho más rápido que ir ejemplo a ejemplo.
+
 Las dos dimensiones interiores deben coincidir exactamente. Cuando una matriz está almacenada con las dimensiones al revés, usamos la **transpuesta** ($W^T$, que intercambia filas por columnas) para hacerlas encajar.
 
 * **Ejemplo real en PyTorch (`nn.Linear`):** supón que tienes un lote $X$ de forma `(32, 128)` (32 ejemplos de dimensión 128) y quieres proyectarlo a dimensión 64. Por convención interna, `nn.Linear(128, 64)` guarda su matriz de pesos `weight` con forma `(64, 128)`. El producto $X W$ fallaría (`128` no coincide con `64`), pero transponiendo $W$:
