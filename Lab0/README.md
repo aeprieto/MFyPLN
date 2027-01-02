@@ -281,17 +281,58 @@ Ese mismo encaje mediante transpuesta lo volverás a ver al puntuar la palabra c
 
 ### Multiplicar por un vector *one-hot* es leer una fila
 
-Para introducir palabras en un modelo, asignamos a cada palabra del vocabulario (de tamaño $V$) un índice entero $i \in \{0, 1, \dots, V-1\}$. Su representación *one-hot* como vector fila $\mathbf{x}$ de forma $(1, V)$ tiene un `1` en la columna $i$ y `0` en todas las demás.
+**El problema.** Una red neuronal solo sabe operar con números. Antes de darle una palabra hay que convertirla en
+números.
 
-Sea un vocabulario de juguete de $V = 5$ palabras (`0: rey`, `1: reina`, `2: hombre`, `3: mujer`, `4: corona`) y una matriz de pesos $W$ de forma $(5, 3)$ donde cada fila guarda el vector de $D = 3$ números asociado a una palabra:
+**La solución: una tabla con un vector por palabra.** Numeramos las palabras del vocabulario (de tamaño $V$) con
+índices $0, 1, \dots, V-1$ y guardamos una tabla $W$ con **una fila por palabra** y $D$ columnas. Por ejemplo, con
+$V = 5$ palabras y $D = 3$ números por palabra:
 
-$$W = \begin{pmatrix} 1 & 2 & -1 \\ 0 & 3 & 1 \\ -2 & 1 & 0 \\ 4 & -1 & 2 \\ 1 & 0 & 3 \end{pmatrix}, \qquad \mathbf{x}_{\text{rey}} = \begin{pmatrix} 1 & 0 & 0 & 0 & 0 \end{pmatrix}$$
+| Índice | Palabra | Su fila en $W$ (su vector) |
+|---|---|---|
+| 0 | rey | (1, 2, −1) |
+| 1 | reina | (0, 3, 1) |
+| 2 | hombre | (−2, 1, 0) |
+| 3 | mujer | (4, −1, 2) |
+| 4 | corona | (1, 0, 3) |
 
-Al multiplicar $\mathbf{x}_{\text{rey}} W$ (forma `(1, 5) @ (5, 3) -> (1, 3)`), el `1` de la posición `0` selecciona la fila `0` y los ceros anulan el resto:
+$W$ tiene forma $(5, 3)$: 5 filas y 3 columnas. Para obtener el vector de «rey» basta **leer su fila**:
+`W[0]` = (1, 2, −1). Es como consultar un diccionario de Python, `vector = tabla["rey"]`. Los números de la tabla no
+los escribe nadie a mano: empiezan al azar y la red los **aprende** durante el entrenamiento. Esa tabla aprendida es
+un ***embedding***; en el `Lab1` entrenaréis una.
 
-$$\mathbf{x}_{\text{rey}} W = \begin{pmatrix} 1 & 2 & -1 \end{pmatrix} = W[0]$$
+**La misma lectura, escrita como multiplicación.** Para escribir «leer la fila» como una operación matemática,
+representamos la palabra con un vector ***one-hot***: tantas posiciones como palabras hay en el vocabulario, todo
+ceros salvo un `1` en la posición de esa palabra. «rey» es (1, 0, 0, 0, 0); «reina», (0, 1, 0, 0, 0); «corona»,
+(0, 0, 0, 0, 1). Su forma es $(1, V)$, una fila.
 
-**Idea clave para el Tema 1:** una capa de *embeddings* (`nn.Embedding(V, D)`) **es matemáticamente una multiplicación por un vector *one-hot***, implementada como un acceso directo por índice (`W[i]`) para no desperdiciar tiempo multiplicando miles de ceros. Si quieres conservar la dimensión de lote `(1, D)` al indexar una sola fila en PyTorch, usa `W[i].unsqueeze(0)`.
+Multiplicamos el *one-hot* de «rey» por $W$: las formas encajan, $(1, 5) \times (5, 3) \to (1, 3)$, y sale un vector
+de 3 números. Cada uno se obtiene multiplicando el *one-hot*, posición a posición, por una **columna** de $W$ y
+sumando:
+
+* 1.º número, con la columna 0 de $W$, (1, 0, −2, 4, 1): $1 \cdot 1 + 0 \cdot 0 + 0 \cdot (-2) + 0 \cdot 4 + 0 \cdot 1 = 1$
+* 2.º número, con la columna 1, (2, 3, 1, −1, 0): $1 \cdot 2 + 0 \cdot 3 + 0 \cdot 1 + 0 \cdot (-1) + 0 \cdot 0 = 2$
+* 3.º número, con la columna 2, (−1, 1, 0, 2, 3): $1 \cdot (-1) + 0 \cdot 1 + 0 \cdot 0 + 0 \cdot 2 + 0 \cdot 3 = -1$
+
+El resultado, (1, 2, −1), es **exactamente la fila de «rey»**. En cada suma solo sobrevive el término que va
+multiplicado por el `1`; los demás se multiplican por `0` y desaparecen. En general, **el `1` en la posición $i$
+selecciona la fila $i$**.
+
+**¿Para qué verlo como multiplicación, si leer la fila es más fácil?** Para **entrenar**. La red aprende
+ajustando cada número de $W$ según cuánto influye en el resultado, y esa influencia se calcula con derivadas, que
+solo existen para fórmulas, no para «buscar en una tabla». En la fórmula se ve enseguida quién influye: los números
+de la fila de «rey» van multiplicados por `1` (si cambian, cambia el resultado) y los de las demás filas, por `0`
+(no influyen nada). Consecuencia práctica: **al entrenar con una frase que contiene «rey», solo se corrige la fila
+de «rey»**. Además, escrita así, la tabla es una capa lineal más («entrada × matriz», como en el apartado
+anterior), y PyTorch la entrena con el mismo mecanismo que el resto de la red.
+
+**En la práctica: `nn.Embedding`.** Nadie multiplica de verdad por el *one-hot*: con 50.000 palabras y $D = 300$
+serían 15 millones de productos, casi todos por cero, para acabar copiando una fila. `nn.Embedding(V, D)` guarda la
+tabla $W$ y, cuando le das el índice $i$ de una palabra, devuelve directamente `W[i]`; PyTorch sabe que eso equivale
+a la multiplicación y la entrena como tal. **Se piensa como multiplicación y se calcula como lectura.**
+
+Un detalle de formas: `W[i]` tiene forma `(D,)`, sin dimensión de lote. Si tu código espera `(1, D)`, como sale de
+la multiplicación, usa `W[i].unsqueeze(0)`.
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 1, TODO 1.1 a 1.3 (la comprobación final verifica que `one-hot @ W` coincide con la fila extraída).
 
