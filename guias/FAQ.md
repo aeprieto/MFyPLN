@@ -276,7 +276,9 @@ No. Los cuadernos leen archivos de laboratorios anteriores con rutas relativas (
 ### 31 · ¿Cuántas horas me va a llevar?
 
 La asignatura tiene **3 ECTS**: unas **75 horas** en total, incluidas las sesiones. Se reparten en
-sesiones online, sesiones asíncronas de práctica y trabajo autónomo. Los picos de trabajo son el `Lab4`
+12 h de sesiones online (seis de 2 h), 14 h de sesiones asíncronas de práctica (siete de 2 h), 45 h de
+trabajo autónomo (incluida la preparación de la prueba oral) y 4 h de evaluación presencial (la prueba oral).
+El Tema 0 de nivelación cuenta dentro del trabajo autónomo del Tema 1. Los picos de trabajo son el `Lab4`
 (mini-GPT) y el Lab 5 (adaptación con un modelo real): resérvate tiempo esas semanas. Trabajar un poco
 cada semana es mucho más eficaz que intentar recuperar al final.
 

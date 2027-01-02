@@ -1,7 +1,7 @@
 # Tema 0: nivelación práctica en matrices, *softmax*, entropía cruzada y *backpropagation*
 
 **Asignatura:** Modelos Fundacionales y Procesamiento del Lenguaje Natural (MFyPLN)  
-**Dedicación estimada:** 2,5 horas si ya has estudiado redes neuronales; entre 6 y 8 horas si partes de cero (lectura, vídeos del Bloque 0.0 y comprobación con `Lab0_Nivelacion.ipynb`)
+**Dedicación estimada:** 2,5 horas si ya has estudiado redes neuronales; entre 6 y 8 horas si partes de cero (lectura, vídeos del Bloque 0.0 y comprobación con `Lab0_Nivelacion.ipynb`). Cuenta dentro de las horas de trabajo autónomo del Tema 1
 
 ## Cómo usar este documento
 
@@ -93,13 +93,13 @@ $$
 
 Con $\mathbf{x} = (0{,}5;\ -1)$, $\mathbf{w} = (2;\ 1)$ y $b = 0{,}3$, la parte lineal vale $2 \cdot 0{,}5 + 1 \cdot (-1) + 0{,}3 = 0{,}3$. Con la activación más usada, la **ReLU**, $f(z) = \max(0, z)$, la neurona da $h = 0{,}3$; si la parte lineal hubiera salido negativa, daría $0$.
 
-> **¿Por qué antes usamos sigmoide ($\sigma$) y aquí ReLU?** No se contradicen: cumplen funciones distintas en partes distintas de la red. La **ReLU** (o la **GELU** en los *Transformers*) se usa **por dentro** (en las capas ocultas) para introducir no linealidad sin apagar los gradientes; no pretende producir probabilidades. La **sigmoide** (para una salida binaria, como el filtro de *spam* o `Lab1_S1`) y el ***softmax*** (para varias clases, Bloque 0.2) se usan **al final**, cuando quieres interpretar la salida como probabilidad. *(La única excepción que verás es la LSTM del Tema 2, que usa sigmoides por dentro como «puertas» que deben valer entre 0 y 1.)*
+> **¿Por qué antes usamos sigmoide ($\sigma$) y aquí ReLU?** No se contradicen: cumplen funciones distintas en partes distintas de la red. La **ReLU** (o la **GELU** en los *Transformers*) se usa **por dentro** (en las capas ocultas) para introducir no linealidad sin apagar los gradientes; no pretende producir probabilidades. La **sigmoide** (para una salida binaria, como el filtro de *spam* o `Lab1_S1`) y el ***softmax*** (para varias clases, Bloque 0.2) se usan **al final**, cuando quieres interpretar la salida como probabilidad. *(La excepción que verás son las redes recurrentes con puertas del Tema 2 (LSTM, GRU), que usan sigmoides por dentro como «puertas» que deben valer entre 0 y 1.)*
 
 Una **capa** son muchas neuronas que reciben la misma entrada, cada una con sus pesos. Si apilamos sus vectores de pesos como filas de una matriz $W$, toda la capa se calcula con un único producto matricial: $\mathbf{h} = f(W\mathbf{x} + \mathbf{b})$. Por eso el Bloque 0.1 insiste tanto en las formas: **una capa de una red neuronal es un producto de matrices seguido de una activación**. En PyTorch, la parte lineal es `nn.Linear` y la activación, `F.relu`.
 
 ### Por qué hace falta la no linealidad: el perceptrón multicapa (MLP)
 
-Un **perceptrón multicapa** (MLP, *multilayer perceptron*) encadena capas: la entrada pasa por una o varias **capas ocultas** y termina en una **capa de salida** que produce un *logit* por clase:
+Un **perceptrón multicapa** (MLP, *multilayer perceptron*) encadena capas: la entrada pasa por una o varias **capas ocultas** y termina en una **capa de salida** que produce un *logit* por clase (una puntuación sin acotar que aún no es una probabilidad; el Bloque 0.2 la convierte en una):
 
 ```python
 h = F.relu(capa_oculta(x))   # (B, 2) -> (B, 128): 128 neuronas ocultas
@@ -238,7 +238,7 @@ Con varias clases se calcula la F1 de cada una y se promedia (**F1 macro**); en 
 
 Este bloque es un resumen. Si los conceptos son nuevos para ti, lee o mira **primero** una explicación más pausada y vuelve después:
 
-1. **Vídeos de 3Blue1Brown sobre redes neuronales**, capítulos 1 a 4 (en inglés, con subtítulos en castellano; alrededor de una hora en total): qué es una red neuronal, cómo aprende con descenso por gradiente y qué hace *backpropagation*, con animaciones muy claras. [3blue1brown.com/topics/neural-networks](https://www.3blue1brown.com/topics/neural-networks) o [En youtube con "doblaje al castellano](https://youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&si=eb-IPKSYlGBS1p4e) 
+1. **Vídeos de 3Blue1Brown sobre redes neuronales**, capítulos 1 a 4 (en inglés, con subtítulos en castellano; alrededor de una hora en total): qué es una red neuronal, cómo aprende con descenso por gradiente y qué hace *backpropagation*, con animaciones muy claras. [3blue1brown.com/topics/neural-networks](https://www.3blue1brown.com/topics/neural-networks) o [en YouTube, con doblaje al castellano](https://youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi)
 2. **Curso intensivo de aprendizaje automático de Google** (*Machine Learning Crash Course*), módulos de regresión lineal, regresión logística, clasificación (incluye exactitud, precisión y exhaustividad), datos (conjuntos de entrenamiento, validación y prueba; sobreajuste) y redes neuronales. Interfaz disponible en español. [developers.google.com/machine-learning/crash-course](https://developers.google.com/machine-learning/crash-course?hl=es)
 3. **Apuntes de CC6205 de la Universidad de Chile**, en castellano, capítulos 5 (*Modelos lineales*) y 6 (*Redes neuronales*), si prefieres una exposición escrita con más detalle matemático. [Apuntes en PDF](https://raw.githubusercontent.com/dccuchile/CC6205/master/apunte/apunte.pdf)
 
@@ -262,7 +262,7 @@ Las dos dimensiones interiores deben coincidir exactamente. Cuando una matriz es
 
 $$X W^T : \quad (32, 128) \times (128, 64) \to (32, 64)$$
 
-Ese mismo encaje mediante transpuesta lo volverás a ver al calcular similitudes entre secuencias en Skip-gram y en el producto $QK^T$ de los Transformers.
+Ese mismo encaje mediante transpuesta lo volverás a ver al puntuar la palabra central contra sus candidatas de contexto en Skip-gram y en el producto $QK^T$ de los Transformers.
 
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celdas 1 y 2, en las comprobaciones de forma de `h_matmul` (TODO 1.2) y de `logits` (TODO 2.2).
 
