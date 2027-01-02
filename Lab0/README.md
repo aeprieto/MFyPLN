@@ -710,6 +710,24 @@ $$z = w \cdot x + b \quad \xrightarrow{\;\sigma\;} \quad p = \sigma(z) \quad \xr
 
 Fijemos valores iniciales concretos: entrada $x = 2{,}0$, peso $w = 0{,}5$, sesgo $b = -1{,}0$ y tasa de aprendizaje $\eta = 0{,}1$.
 
+#### Qué queremos conseguir
+
+El ejemplo parte de un dato cuya etiqueta es **positiva** ($y = 1$): sabemos que pertenece a la clase 1, como el correo B del filtro de *spam* del Bloque 0.0, que sí era *spam*. El modelo devuelve $p$, la probabilidad que **él** asigna a que el dato sea de la clase 1. Lo ideal sería que estuviera completamente seguro de la respuesta correcta: **el objetivo es que $p$ llegue a 1**.
+
+La pérdida $L = -\ln(p)$ mide lo lejos que está de ese ideal, así que acercar $p$ a 1 es lo mismo que acercar $L$ a 0:
+
+| Probabilidad $p$ que da el modelo | Pérdida $L = -\ln(p)$ | Lectura |
+| :--- | :--- | :--- |
+| 0,5 (punto de partida de este ejemplo) | 0,6931 | Duda al 50 %: no sabe nada |
+| 0,5622 (tras el paso de este ejemplo) | 0,5759 | Algo más seguro de la respuesta correcta |
+| 0,9 | 0,105 | Bastante seguro |
+| 0,99 | 0,010 | Casi perfecto |
+| **1 (objetivo)** | **0** | Perfecto |
+
+El ejemplo da **un solo paso** y comprueba que va en la dirección buena: $p$ sube de 0,5 a 0,56 y $L$ baja de 0,69 a 0,58. Repitiendo el paso muchas veces, $p$ seguiría subiendo hacia 1 y $L$ bajando hacia 0, aunque sin llegar nunca a ellos del todo.
+
+**Ojo: no hay un valor objetivo para $w$ y $b$.** El objetivo está en $p$, no en los pesos. Con $x = 2$, sirve cualquier combinación que haga grande $z = w \cdot 2 + b$: por ejemplo, con $z = 5$, $p = \sigma(5) \approx 0{,}993$. Por eso las derivadas que calcularemos salen negativas, y el descenso por gradiente **sube** $w$ y $b$. El gradiente no dice «a qué valor ir», sino **hacia dónde moverse para que la pérdida baje**.
+
 #### 1. Paso hacia delante (*forward*)
 1. **Nodo lineal:** $z = 0{,}5 \cdot 2{,}0 + (-1{,}0) = 0{,}0$
 2. **Nodo sigmoide:** $p = \sigma(0{,}0) = \frac{1}{1 + e^0} = \frac{1}{2} = 0{,}5$
