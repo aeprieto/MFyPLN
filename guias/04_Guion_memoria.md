@@ -115,7 +115,9 @@ correcto y cómo lo comprobaste (pregunta 4 del [FAQ](FAQ.md)).
 7. **Objetivos autosupervisados** (`Lab5_S1`, sección 1b): qué información usa cada objetivo, por qué
    el causal permite continuar un prefijo token a token, cómo genera T5 y por qué el enmascarado de BERT
    no sirve directamente para generar, y qué arquitectura encaja con cada uno.
-8. **Coste de preentrenar** (sección 2b): ¿es Qwen2.5-1.5B Chinchilla-óptimo y por qué se elige así?;
+8. **Coste de preentrenar** (sección 2b): ¿es Qwen2.5-1.5B Chinchilla-óptimo y por qué se elige así?
+   El cuaderno usa D = 18T, la escala comunicada para la familia, no un recuento de este modelo: ¿cambia
+   la conclusión si vio bastantes menos tokens?;
    por qué la regla de 20 tokens por parámetro no aplica a tu corpus; qué implica para preentrenar o
    adaptar.
 9. **LoRA desde cero.** Las tres decisiones de diseño (B = 0 y A aleatoria, escala α/r, `forward`
