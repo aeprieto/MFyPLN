@@ -271,9 +271,29 @@ $$(B, d_{\text{in}}) \times (d_{\text{in}}, d_{\text{out}}) \to (B, d_{\text{out
 
 Las dos dimensiones interiores deben coincidir exactamente. Cuando una matriz está almacenada con las dimensiones al revés, usamos la **transpuesta** ($W^T$, que intercambia filas por columnas) para hacerlas encajar.
 
+**Qué es la transpuesta, con números.** Transponer una matriz convierte sus filas en columnas, sin cambiar ningún
+número, solo su colocación:
+
+```
+A = [[1, 2, 3],          A.T = [[1, 4],
+     [4, 5, 6]]                 [2, 5],
+                                [3, 6]]
+forma (2, 3)             forma (3, 2)
+```
+
+La fila 0 de `A`, `[1, 2, 3]`, pasa a ser la columna 0 de `A.T`, y la fila 1, `[4, 5, 6]`, la columna 1. La forma
+se da la vuelta: `(2, 3)` pasa a `(3, 2)`. En PyTorch se escribe `A.T` (o `A.transpose(0, 1)`, que intercambia los
+ejes 0 y 1).
+
 * **Ejemplo real en PyTorch (`nn.Linear`):** supón que tienes un lote $X$ de forma `(32, 128)` (32 ejemplos de dimensión 128) y quieres proyectarlo a dimensión 64. Por convención interna, `nn.Linear(128, 64)` guarda su matriz de pesos `weight` con forma `(64, 128)`. El producto $X W$ fallaría (`128` no coincide con `64`), pero transponiendo $W$:
 
 $$X W^T : \quad (32, 128) \times (128, 64) \to (32, 64)$$
+
+**¿Por qué PyTorch guarda los pesos «al revés», `(64, 128)`?** Es una convención: así **cada fila de `weight` son
+los 128 pesos de una neurona de salida**, igual que en el Bloque 0.0, donde apilábamos los vectores de pesos de las
+neuronas como filas de una matriz. No tienes que hacer nada: `nn.Linear` calcula internamente `x @ weight.T + bias`.
+Solo tenlo en cuenta cuando mires `capa.weight.shape` y veas las dos dimensiones en orden inverso al que escribiste
+en `nn.Linear(128, 64)`.
 
 Ese mismo encaje mediante transpuesta lo volverás a ver al puntuar la palabra central contra sus candidatas de contexto en Skip-gram y en el producto $QK^T$ de los Transformers.
 
@@ -346,6 +366,18 @@ donde $\|\mathbf{u}\| = \sqrt{\sum_k u_k^2}$ es la norma euclídea (longitud) de
 
 $$\cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\| \, \|\mathbf{v}\|}$$
 
+**Cómo leer el resultado del coseno:**
+
+* **Cerca de 1:** los dos vectores apuntan casi en la misma dirección (en *embeddings*: palabras que aparecen en
+  contextos parecidos).
+* **Cerca de 0:** son casi perpendiculares; no tienen nada en común.
+* **Cerca de −1:** apuntan en direcciones opuestas.
+
+**¿Por qué no basta con el producto escalar?** Porque también crece con la **longitud** de los vectores, y en un
+*embedding* la longitud puede depender de cosas ajenas al significado, como lo frecuente que es una palabra en el
+corpus. Con el producto escalar, un vector muy largo parecería «similar» a casi todo. El coseno divide por las dos
+longitudes y se queda solo con la dirección, como muestra este ejemplo:
+
 * **Comprobación numérica:** toma $\mathbf{u} = [3, 4]$ (norma $5$) y $\mathbf{v} = [4, 3]$ (norma $5$).
   * Producto escalar: $\mathbf{u} \cdot \mathbf{v} = 3 \cdot 4 + 4 \cdot 3 = 24$.
   * Similitud del coseno: $\cos(\mathbf{u}, \mathbf{v}) = \frac{24}{5 \cdot 5} = 0{,}96$.
@@ -378,8 +410,28 @@ El eje que indicas en `dim` es el que **se suma y desaparece**:
   **un número por columna**: `[5, 7, 9]`, forma `(3,)`.
 * `M.sum(dim=1)` colapsa el eje de las **columnas**: suma los tres números de cada fila, `1 + 2 + 3` y `4 + 5 + 6`,
   y queda **un número por fila**: `[6, 15]`, forma `(2,)`.
-* `M.sum(dim=1, keepdim=True)` hace lo mismo, pero **conserva el eje con tamaño 1**: `[[6], [15]]`, forma `(2, 1)`,
-  una columna.
+**`keepdim=False` frente a `keepdim=True`: los mismos números, otra forma.** `keepdim` no cambia *qué* se suma ni
+el resultado numérico; solo cambia *cómo te lo devuelve*:
+
+* `M.sum(dim=1)` (es lo mismo que `keepdim=False`, el valor por defecto) devuelve un vector **plano**, forma `(2,)`:
+
+  ```
+  [6, 15]
+  ```
+
+* `M.sum(dim=1, keepdim=True)` devuelve **los mismos dos números, pero colocados en columna**, forma `(2, 1)`:
+  2 filas y 1 columna.
+
+  ```
+  [[6],
+   [15]]
+  ```
+
+Piensa en una hoja de cálculo: `[6, 15]` es una lista suelta de números; `[[6], [15]]` es una **columna** con una
+celda por cada fila de `M`. El contenido es idéntico, pero la columna «recuerda» que cada número pertenece a una
+fila concreta de `M`. Dicho en términos de formas: `keepdim=True` **conserva el eje que has sumado**, aunque ahora
+mida `1`, en lugar de quitarlo. Parece un detalle sin importancia, pero decide si la operación siguiente funciona o
+falla, como verás enseguida en la difusión.
 
 La regla: el eje que indicas **se colapsa y desaparece** de la forma; con `keepdim=True` se queda con tamaño `1`.
 Igual con `x.mean(dim=k)` o `torch.linalg.norm(x, dim=k)`, y con más ejes: un tensor `(B, T, d)` sumado con `dim=1`
@@ -411,9 +463,25 @@ Aplicadas a dos casos:
 | `(2, 3) / (2, 1)` | `(2, 3)` y `(2, 1)` | 3 y 1 → se estira el 1 · 2 y 2 → coinciden | `(2, 3)` ✓ |
 | `(2, 3) / (2,)`, sin `keepdim` | `(2, 3)` y `(1, 2)` | 3 y 2 → ni coinciden ni hay un 1 | **error** |
 
-Por eso `keepdim=True` es tan útil: sin él, la suma de cada fila es `(2,)`, que se alinearía con el eje de las
-columnas y no encaja. PyTorch avisa con un error del tipo *«The size of tensor a must match the size of tensor b»*:
-es la difusión diciéndote que las formas no encajan.
+**Por qué `keepdim=True` importa tanto, visto con el mismo ejemplo.** Queremos dividir la fila 1 de `M` entre 6 y
+la fila 2 entre 15:
+
+* **Con `keepdim=True`:** `M / [[6], [15]]`, es decir, `(2, 3) / (2, 1)`. La columna tiene un número por cada fila de
+  `M`, así que se estira a lo ancho y cada fila se divide por **su** número. Funciona y da el resultado que
+  queríamos.
+* **Con `keepdim=False`:** `M / [6, 15]`, es decir, `(2, 3) / (2,)`. PyTorch alinea por la derecha y coloca el
+  vector **como si fuera una fila**, frente a las **columnas** de `M`. Pero `M` tiene 3 columnas y el vector, 2
+  números: no encajan y da error. PyTorch avisa con un mensaje del tipo *«The size of tensor a must match the size
+  of tensor b»*: es la difusión diciéndote que las formas no encajan.
+
+Y hay un caso peor que el error: si la matriz fuera **cuadrada** (por ejemplo, 3 × 3), el vector de 3 sumas sí
+encajaría con las 3 columnas, así que **no habría ningún error**… pero dividiría **cada columna** por un número, en
+lugar de cada fila por el suyo. El resultado sería incorrecto y nada te avisaría.
+
+**Regla práctica:** si vas a usar una suma, una media o una norma para operar después con el tensor original
+(normalizar, centrar, dividir por la longitud…), pon **`keepdim=True`**: así el resultado queda «en su sitio», un
+valor por fila, y la difusión lo reparte bien. Si solo quieres los números para mirarlos, imprimirlos o guardarlos,
+`keepdim=False` está bien.
 
 Estos son los casos que verás en los laboratorios:
 
@@ -447,6 +515,25 @@ Una capa lineal devuelve un vector de puntuaciones reales sin acotar llamado vec
 
 $$\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j=1}^{V} e^{z_j}}$$
 
+**Cómo leer la fórmula:** a cada *logit* $z_i$ le aplicas la exponencial $e^{z_i}$ (un número siempre positivo) y
+divides por la suma de todas las exponenciales, para que el total sea `1`.
+
+**Ejemplo paso a paso** con tres clases y $\mathbf{z} = [1, 2, 3]$:
+
+| Clase | *Logit* $z_i$ | $e^{z_i}$ | $e^{z_i}$ dividido por la suma ($30{,}193$) |
+| :--- | :--- | :--- | :--- |
+| 0 | 1 | 2,718 | **0,090** |
+| 1 | 2 | 7,389 | **0,245** |
+| 2 | 3 | 20,086 | **0,665** |
+
+Las tres probabilidades suman `1`, y la clase con el *logit* más alto se lleva la mayor parte. Fíjate en que la
+diferencia se agranda: el *logit* 3 no es «el triple» que el 1, pero su probabilidad es unas 7 veces mayor
+($e^{3-1} = e^2 \approx 7{,}4$). Lo que cuenta en *softmax* son las **diferencias** entre *logits*.
+
+**¿Por qué la exponencial y no dividir directamente por la suma?** Porque los *logits* pueden ser negativos. Con
+$\mathbf{z} = [-1, 2]$, dividir por la suma ($1$) daría $[-1, 2]$: ni están entre 0 y 1 ni una «probabilidad» puede
+ser negativa. La exponencial convierte cualquier número real en uno positivo y conserva el orden.
+
 Propiedades esenciales:
 1. Como $e^x$ es estrictamente positivo para cualquier número real, **ninguna probabilidad es negativa ni exactamente cero** en matemáticas puras.
 2. Todas las salidas suman exactamente `1`.
@@ -479,6 +566,12 @@ print(softmax_estable(z))                     # [[0.1065, 0.7870, 0.1065]]
 assert torch.allclose(softmax_estable(z), F.softmax(z, dim=-1))
 ```
 
+**Qué significa `dim=-1`:** en Python, el índice `-1` es «el último». Aquí indica el **último eje**, el de las
+clases: el máximo y la suma se calculan **dentro de cada fila** de *logits*, una distribución por ejemplo. Así la
+misma función sirve para un vector `(V,)`, un lote `(B, V)` o un lote de secuencias `(B, T, V)`, sin cambiar nada.
+Y `keepdim=True` deja el máximo y la suma como una columna, para que la resta y la división se difundan bien, como
+viste en el Bloque 0.1.
+
 > 🧪 **Practícalo en [`Lab0_Nivelacion.ipynb`](Lab0_Nivelacion.ipynb):** celda 2, TODO 2.3 (la última comprobación prueba tu *softmax* con *logits* muy grandes).
 
 ### El efecto de escalar (multiplicar o dividir) los *logits*
@@ -490,6 +583,11 @@ assert torch.allclose(softmax_estable(z), F.softmax(z, dim=-1))
 | $[1,\, 2]$ | Base | $[0{,}27,\, 0{,}73]$ | Distribución moderada |
 | $[10,\, 20]$ | Multiplicar por $10$ | $[0{,}00005,\, 0{,}99995]$ | Muy concentrada («picuda») |
 | $[0{,}2,\, 0{,}4]$ | Dividir entre $5$ | $[0{,}45,\, 0{,}55]$ | Mucho más plana |
+
+**Por qué pasa esto:** *softmax* depende de las **diferencias** entre *logits*. En $[1, 2]$ la diferencia es 1, y la
+segunda clase es $e^1 \approx 2{,}7$ veces más probable que la primera. Al multiplicar por 10, la diferencia pasa a
+10, y la segunda clase es $e^{10} \approx 22.000$ veces más probable: prácticamente se lo lleva todo. Al dividir
+entre 5, la diferencia se queda en $0{,}2$, y la ventaja es solo $e^{0{,}2} \approx 1{,}2$ veces: casi un empate.
 
 Quédate con esta intuición: en los Temas 3 y 4 reaparecerá dos veces —al dividir el producto $QK^T$ por $\sqrt{d_k}$ para evitar que *softmax* se sature con gradientes diminutos, y al ajustar la **temperatura** $T$ al generar texto con un LLM—.
 
@@ -549,6 +647,31 @@ logp = F.log_softmax(logits, dim=-1)                        # (T, V): log-probab
 logp_tokens = logp.gather(-1, ids.unsqueeze(-1)).squeeze(-1) # (T, 1) -> (T,)
 logp_secuencia = logp_tokens.sum()                           # log p(secuencia completa)
 ```
+
+**Ejemplo con números.** Una secuencia de $T = 3$ posiciones y un vocabulario de $V = 4$ *tokens*. Para verlo
+mejor, usamos probabilidades en lugar de log-probabilidades (la idea es idéntica). El modelo da una fila de
+probabilidades por posición, y los *tokens* correctos son `ids = [1, 0, 3]`:
+
+```
+              token 0  token 1  token 2  token 3    token correcto   se toma
+posición 0:  [ 0.10,    0.60,    0.20,    0.10 ]    ids[0] = 1   →   0.60
+posición 1:  [ 0.70,    0.10,    0.10,    0.10 ]    ids[1] = 0   →   0.70
+posición 2:  [ 0.25,    0.25,    0.25,    0.25 ]    ids[2] = 3   →   0.25
+```
+
+`gather` hace justo eso: **de cada fila, saca la columna que indica su índice**. Con log-probabilidades, los tres
+valores son $\ln 0{,}60 \approx -0{,}51$, $\ln 0{,}70 \approx -0{,}36$ y $\ln 0{,}25 \approx -1{,}39$, y su suma,
+$-2{,}25$.
+
+**¿Por qué sumar logaritmos?** La probabilidad de la secuencia completa es el **producto** de las probabilidades de
+cada *token*: $0{,}60 \cdot 0{,}70 \cdot 0{,}25 = 0{,}105$. Y el logaritmo convierte productos en sumas:
+$\ln 0{,}105 \approx -2{,}25$, el mismo número. Se trabaja con la suma de logaritmos porque, en una respuesta de
+cientos de *tokens*, el producto sería un número tan diminuto que el ordenador lo redondearía a cero.
+
+**Por qué `unsqueeze(-1)` y `squeeze(-1)`:** `ids = [1, 0, 3]` tiene forma `(3,)`; `ids.unsqueeze(-1)` lo convierte
+en la columna `[[1], [0], [3]]`, forma `(3, 1)`: **un índice en cada fila**, la misma idea que `keepdim=True`.
+`gather` devuelve también una columna, `[[-0.51], [-0.36], [-1.39]]`, y `squeeze(-1)` le quita ese eje de tamaño 1
+para dejarla plana, `[-0.51, -0.36, -1.39]`, forma `(3,)`.
 
 * `gather(-1, indices)` toma, en el último eje, la posición que indica cada índice. Exige que `indices` tenga **el mismo número de ejes** que el tensor: por eso `ids` `(T,)` pasa a `(T, 1)` con `unsqueeze(-1)`, y el resultado `(T, 1)` vuelve a `(T,)` con `squeeze(-1)`.
 * La suma de `logp_tokens` es **menos la entropía cruzada sumada**: `-F.cross_entropy(logits, ids, reduction="sum")`.
