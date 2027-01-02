@@ -643,7 +643,7 @@ print(f"Correcta: {loss_ok.item():.4f} | Doble softmax (mal): {loss_mal.item():.
 La entropía cruzada es, literalmente, **menos el logaritmo de la probabilidad de la clase correcta**:
 
 $$
-L = -\ln p_y = -\text{log\_softmax}(\mathbf{z})_y
+L = -\ln p_y = -\text{log-softmax}(\mathbf{z})_y
 $$
 
 Para un único ejemplo basta con indexar, pero cuando tienes una **secuencia** de $T$ posiciones (*logits* de forma `(T, V)` y un token correcto distinto en cada posición, forma `(T,)`) necesitas sacar, de cada fila, la columna de su token. Eso es lo que hace `gather`:
